@@ -1,6 +1,12 @@
 # BioTrack · Academic & Research Ledger
 
+[![CI](https://github.com/arpitchauhan0810/biotrack/actions/workflows/ci.yml/badge.svg)](https://github.com/arpitchauhan0810/biotrack/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-14B8A6?style=flat-square)](https://biotrack-seven-chi.vercel.app)
+[![License: MIT](https://img.shields.io/badge/License-MIT-EAB308?style=flat-square)](LICENSE)
+
 **An open-source, offline-first personal academic tracker, study planner, research workspace, and international master's preparation platform (installable PWA).**
+
+**Live app:** [biotrack-seven-chi.vercel.app](https://biotrack-seven-chi.vercel.app) · **Repository:** [github.com/arpitchauhan0810/biotrack](https://github.com/arpitchauhan0810/biotrack)
 
 Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** (with optional **Supabase** cloud sync). Zero paid APIs, zero mandatory accounts, zero `recharts` bloat, and zero `backdrop-filter: blur()` so it runs smoothly at 60fps even on low-end mobile devices.
 
@@ -61,8 +67,8 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** 
 Requires **Node.js 20+** and `npm`.
 
 ```bash
-git clone https://github.com/<your-username>/biotrack-2026-2029.git
-cd biotrack-2026-2029
+git clone https://github.com/arpitchauhan0810/biotrack.git
+cd biotrack
 npm install
 npm run dev
 ```
@@ -82,7 +88,8 @@ npm run dev
 
 ## Deployment (Website + Installable PWA)
 
-- **Vercel / Netlify / Cloudflare Pages / GitHub Pages:** Build command `npm run build`, output directory `dist`. Uses `base: "./"` and hash routing (`#/...`).
+- **Live Deployment:** Hosted on Vercel at [https://biotrack-seven-chi.vercel.app](https://biotrack-seven-chi.vercel.app) (auto-deploys from `main`).
+- **Self-host on Vercel / Netlify / Cloudflare Pages / GitHub Pages:** Build command `npm run build`, output directory `dist`. Uses `base: "./"` and hash routing (`#/...`).
 - **Install as App:** Open the deployed HTTPS URL → **Install** (Chrome/Edge desktop & Android) or **Share → Add to Home Screen** (iPhone Safari).
 
 ---
