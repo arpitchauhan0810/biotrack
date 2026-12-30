@@ -1,0 +1,100 @@
+# BioTrack · Academic & Research Ledger
+
+**An open-source, offline-first personal academic tracker, study planner, research workspace, and international master's preparation platform (installable PWA).**
+
+Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** (with optional **Supabase** cloud sync). Zero paid APIs, zero mandatory accounts, zero `recharts` bloat, and zero `backdrop-filter: blur()` so it runs smoothly at 60fps even on low-end mobile devices.
+
+> **Honest Progress Model:** BioTrack separates *lifecycle status* (`todo` → `in_progress` → `done`, with `0–100%` partial progress steppers) from *verification status* (`unverified` → `awaiting_verification` → `verified`), so marks, certificates, and admission requirements never appear proven until confirmed.
+
+---
+
+## Key Highlights
+
+- **Hybrid Onboarding (`1A`):**
+  - 4 one-tap starter presets: **Bioinformatics / Biotech**, **CS & Engineering**, **Competitive Exam Prep**, and **Blank**.
+  - Fast 3-field quick form (`Course / Stream`, `Target Goal`, `End Date`).
+  - Collapsible **Customize Milestones & Paste Syllabus** drawer with a deterministic local rule-based parser (splits units, bullets, weeks, and lists offline — zero API required; optional user-entered BYOK Gemini API key stored strictly in `localStorage` only when provided).
+- **MyStudyLife-Inspired Calm UX:**
+  - **What's Next** priority top strip showing today's top milestone, nearest exam countdown pill, `0–100%` partial progress stepper, `Start focus`, `Mark done`, and inline **`+ Quick add`** (task/milestone/exam).
+  - Deterministic **color-coded subject & track dots** across Dashboard, Roadmap, Academics, Weekly Schedule, and Exam Countdowns.
+  - **Rotating Week A / Week B Block Schedule** + **Exam Countdown Cards** with checkable study subtasks.
+- **Retention Loop (`3A`):**
+  - Pure-CSS **12-week Contribution Heatmap** (zero chart library).
+  - **Subject- or Milestone-linked Pomodoro / Deep Work Timer** auto-logging hours and updating task progress.
+  - Optional **Sunday 1-line Weekly Reflection** prompt.
+- **Blueprint Sharing & Cross-Device Backup (`2A + 4A`):**
+  - Read-only **`#/blueprint/<base64url>`** URL-hash sharing with a **`Clone as My Tracker`** button (never overwrites existing local data without explicit confirmation). Personal progress and notes stay **excluded by default** behind opt-in toggles.
+  - **`schemaVersion: 2`** JSON Export/Import validated at runtime with **Zod v4** + Base44 import compatibility + CSV exports.
+- **Private Document Vault (`5A`):**
+  - Binary files stored strictly inside **IndexedDB** (`documentBlobs` — never base64 in `localStorage`).
+  - Compact **Storage Usage Meter** with **50 MB soft warning** and **100 MB alert threshold**.
+  - **Metadata-only JSON backups by default** so sync files stay fast and lightweight.
+- **Visual System & Mobile Performance:**
+  - **Archival Dark** default (`#0B0F14` canvas, `#121821` cards, `#17202C` wells, muted teal `#14B8A6`/`#2DD4BF`, warm amber `#EAB308` for targets) + **Paper / Editorial Light** toggle (`#F6F4EF` / `#FDFCFA` / `#EEEAE1`).
+  - Zero-dependency SVG/CSS charts (`Charts.tsx`, **`~6 kB`**), `React.lazy` route & modal splitting, Roadmap pagination, `content-visibility: auto`, `< 768px` ergonomic bottom nav (`>= 44px` tap targets), `prefers-reduced-motion`, and offline-first PWA service worker (`sw.js`).
+
+---
+
+## Modules Included (A–M)
+
+| Module | What it tracks |
+| --- | --- |
+| **A. Dashboard (Academic & Research Ledger)** | What's Next strip, Quick Add, KPIs with calm `—` placeholders & Goal pills, scannable Daily/Weekly Goal rows, 12-week heatmap, monthly/7-day SVG/CSS charts, customisable widgets |
+| **B. Academic Manager** | 6 semesters, configurable grading scales (Indian 10-pt UGC, 4.0, %, custom), SGPA/CGPA (supports `0`-internal practical-only courses), bounds validation, attendance %, exams, backlogs & improvement |
+| **C. Learning Roadmap** | Complete Nov 2026–May 2027 weekly roadmap + Jun 2027–May 2029 milestones (79 items), `0–100%` partial progress steppers, pagination, custom/recurring tasks, revision reminders |
+| **D. Skills & Courses** | 14 skill profiles, YouTube playlists, MOOCs, quiz scores, practice exercises, certificates, CSS horizontal meters |
+| **E. GitHub Project Portfolio** | 6 bioinformatics projects + custom creation; milestones, README/testing/docs checklists, optional token-free live GitHub API stats, printable project reports |
+| **F. Research & Internship CRM** | Summer 2027 & 2028 goals, professor/lab/institution CRM, follow-ups, interviews, stipend, daily research logs, cert/LOR links |
+| **G. Research Paper Library** | DOI lookup (Crossref) or URL, methodology/findings/gap notes, APA copy & **BibTeX export**, final-year thesis tagging |
+| **H. Study Abroad Manager** | 9 European M.Sc. programmes + custom; 3-yr bachelor's eligibility, credits, math/CS/IELTS requirements, explicit source verification |
+| **I. Scholarship Manager** | Erasmus Mundus, DAAD, Swedish Institute, Italian DSU, Finnish/Dutch/KU Leuven awards + **Funding Coverage Calculator** |
+| **J. IELTS Preparation Centre** | Listening, Reading, Writing Task 1 & 2 (1:2 weight), Speaking, official rounding, SVG target trend line, test dates |
+| **K. Calendar & Focus** | Monthly calendar, Week A/B rotating block schedule, Exam Countdown subtasks, subject/milestone-linked Pomodoro timer, habits/streaks, weekly 1-line reflections |
+| **L. Document Vault** | Private IndexedDB Blob storage, 50/100 MB Storage Usage Meter, metadata-only backup mode |
+| **M. Final-Year Research Manager** | Proposal, supervisor, objectives, literature review linked to Paper Library, methodology, datasets, chapters, viva prep |
+| **Settings & Backup** | Theme toggle, editable profile, Blueprint sharing (`#/blueprint/...`), Zod `schemaVersion: 2` JSON import/export, CSV exports, blank/template reset, browser notifications, optional Supabase sync |
+
+---
+
+## Quick Start
+
+Requires **Node.js 20+** and `npm`.
+
+```bash
+git clone https://github.com/<your-username>/biotrack-2026-2029.git
+cd biotrack-2026-2029
+npm install
+npm run dev
+```
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server |
+| `npm run typecheck` | Run `tsc -p tsconfig.app.json --noEmit` |
+| `npm run test` | Run Vitest unit tests (`src/`) |
+| `npm run build` | Type-check and build production bundle to `dist/` |
+| `npm run preview` | Preview production build locally |
+| `npm run test:e2e` | Run Playwright E2E suite (incl. `360×800` `4x` CPU throttle & offline SW) |
+
+*(First time running Playwright locally: `npx playwright install chromium`.)*
+
+---
+
+## Deployment (Website + Installable PWA)
+
+- **Vercel / Netlify / Cloudflare Pages / GitHub Pages:** Build command `npm run build`, output directory `dist`. Uses `base: "./"` and hash routing (`#/...`).
+- **Install as App:** Open the deployed HTTPS URL → **Install** (Chrome/Edge desktop & Android) or **Share → Add to Home Screen** (iPhone Safari).
+
+---
+
+## Optional Supabase Cloud Sync
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor (18 owner-only RLS tables + private `biotrack-vault` bucket).
+3. Copy `.env.example` to `.env.local` and add `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`. Never commit `.env.local`.
+
+---
+
+## License
+
+MIT — free to fork, customise, and showcase.

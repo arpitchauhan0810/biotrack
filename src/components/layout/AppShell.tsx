@@ -1,0 +1,386 @@
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import {
+  LayoutDashboard,
+  GraduationCap,
+  Map,
+  Sparkles,
+  GitBranch,
+  FlaskConical,
+  BookOpen,
+  Globe2,
+  Award,
+  Languages,
+  CalendarClock,
+  FolderLock,
+  ScrollText,
+  Settings,
+  Search,
+  Menu,
+  X,
+  Wifi,
+  WifiOff,
+  Dna,
+  CheckCircle2,
+  AlertCircle,
+  Info,
+  Bell,
+  Sun,
+  Moon,
+} from "lucide-react";
+import { useBioTrack } from "@/lib/store";
+import { collectDueReminders, sendBrowserNotification } from "@/lib/notifications";
+import { ROUTE_MODULE_MAP } from "@/lib/templates";
+import type { RouteId } from "@/types/biotrack";
+import { cn, todayIso } from "@/lib/utils";
+
+// Lazy-load GlobalSearchModal so it adds zero mount cost until opened
+const GlobalSearchModal = lazy(() =>
+  import("@/components/common/GlobalSearchModal").then((m) => ({ default: m.GlobalSearchModal })),
+);
+
+interface NavItem {
+  id: RouteId;
+  label: string;
+  shortLabel?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  group: "Core" | "Research & Portfolio" | "Master's Prep" | "System";
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: "dashboard", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard, group: "Core" },
+  { id: "academics", label: "Academics", shortLabel: "Grades", icon: GraduationCap, group: "Core" },
+  { id: "roadmap", label: "Learning Roadmap", shortLabel: "Roadmap", icon: Map, group: "Core" },
+  { id: "skills", label: "Skills & Courses", icon: Sparkles, group: "Core" },
+  { id: "planner", label: "Calendar & Focus", shortLabel: "Focus", icon: CalendarClock, group: "Core" },
+  { id: "projects", label: "GitHub Portfolio", icon: GitBranch, group: "Research & Portfolio" },
+  { id: "research", label: "Internships & CRM", icon: FlaskConical, group: "Research & Portfolio" },
+  { id: "papers", label: "Paper Library", icon: BookOpen, group: "Research & Portfolio" },
+  { id: "final-year", label: "Final-Year Thesis", icon: ScrollText, group: "Research & Portfolio" },
+  { id: "study-abroad", label: "Study Abroad", icon: Globe2, group: "Master's Prep" },
+  { id: "scholarships", label: "Scholarships", icon: Award, group: "Master's Prep" },
+  { id: "ielts", label: "IELTS Centre", icon: Languages, group: "Master's Prep" },
+  { id: "documents", label: "Document Vault", icon: FolderLock, group: "Master's Prep" },
+  { id: "settings", label: "Settings & Backup", icon: Settings, group: "System" },
+];
+
+const GROUPS: NavItem["group"][] = ["Core", "Research & Portfolio", "Master's Prep", "System"];
+
+const MOBILE_BOTTOM_TABS: Array<{ id: RouteId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: "dashboard", label: "Home", icon: LayoutDashboard },
+  { id: "academics", label: "Grades", icon: GraduationCap },
+  { id: "roadmap", label: "Roadmap", icon: Map },
+  { id: "planner", label: "Focus", icon: CalendarClock },
+];
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const {
+    data,
+    route,
+    setRoute,
+    searchOpen,
+    setSearchOpen,
+    isOnline,
+    lastSavedAt,
+    toasts,
+    dismissToast,
+    getSetting,
+    setSetting,
+    enabledModules,
+  } = useBioTrack();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const visibleNavItems = useMemo(
+    () =>
+      NAV_ITEMS.filter((item) => {
+        const modKey = ROUTE_MODULE_MAP[item.id];
+        return modKey ? enabledModules[modKey] : true;
+      }),
+    [enabledModules],
+  );
+  const startYear = getSetting("start_year", "2026");
+  const gradYear = getSetting("graduation", "2029");
+  const yearRange = `${startYear}–${gradYear}`;
+  const displayName = getSetting("display_name", "");
+
+  const dueReminders = useMemo(() => collectDueReminders(data, 3), [data]);
+  const notificationsEnabled = getSetting("notifications_enabled", "false") === "true";
+  const isLightTheme = getSetting("theme_mode", "dark") === "light";
+  const toggleTheme = () => {
+    void setSetting("theme_mode", isLightTheme ? "dark" : "light");
+  };
+
+  // Fire at most one daily digest notification for due/overdue items when user opted in.
+  useEffect(() => {
+    if (!notificationsEnabled || !dueReminders.length) return;
+    const today = todayIso();
+    if (getSetting("last_reminder_check", "") === today) return;
+    const overdueCount = dueReminders.filter((r) => r.daysLeft < 0).length;
+    const todayCount = dueReminders.filter((r) => r.daysLeft === 0).length;
+    const body =
+      overdueCount || todayCount
+        ? `${todayCount} due today · ${overdueCount} overdue · ${dueReminders.length} total in next 3 days.`
+        : `${dueReminders.length} upcoming deadline${dueReminders.length === 1 ? "" : "s"} in the next 3 days.`;
+    sendBrowserNotification("BioTrack Daily Reminders", body, `biotrack-daily-${today}`);
+    void setSetting("last_reminder_check", today);
+  }, [notificationsEnabled, dueReminders, getSetting, setSetting]);
+
+  const savedTime = lastSavedAt
+    ? new Date(lastSavedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+    : "—";
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-sidebar">
+      <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/35 bg-primary/15 text-primary">
+          <Dna className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-heading text-sm font-semibold text-foreground">
+            {displayName ? `${displayName}'s Tracker` : "BioTrack"}
+          </p>
+          <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {yearRange}
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-icon h-11 w-11 min-h-[44px] min-w-[44px] lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Close menu"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="px-3 pt-3">
+        <button
+          type="button"
+          onClick={() => {
+            setSearchOpen(true);
+            setMobileOpen(false);
+          }}
+          className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted-foreground hover:text-foreground focus-ring"
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-4 w-4" />
+            Quick search…
+          </span>
+          <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+        </button>
+      </div>
+
+      <nav className="mt-3 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Primary navigation">
+        {GROUPS.map((group) => {
+          const items = visibleNavItems.filter((item) => item.group === group);
+          if (!items.length) return null;
+          return (
+            <div key={group}>
+              <p className="label-mono mb-1.5 px-3 text-[9px]">{group}</p>
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = route === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setRoute(item.id);
+                        setMobileOpen(false);
+                      }}
+                      className={cn("nav-item w-full text-left focus-ring", active && "nav-item-active")}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <Icon className={cn("h-4 w-4 shrink-0", active && "text-primary")} />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-sidebar-border px-4 py-3 space-y-2">
+        {dueReminders.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setRoute("planner");
+              setMobileOpen(false);
+            }}
+            className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200 hover:opacity-90"
+          >
+            <span className="flex items-center gap-1.5">
+              <Bell className="h-3.5 w-3.5 text-amber-300" />
+              {dueReminders.length} due / soon
+            </span>
+            <span className="font-mono text-[10px]">View →</span>
+          </button>
+        )}
+        <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1.5 truncate">
+            {isOnline ? (
+              <Wifi className="h-3.5 w-3.5 shrink-0 text-primary" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            )}
+            {isOnline ? "Local · Online" : "Offline mode"}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="stat-num text-[10px]">{savedTime}</span>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="btn-icon h-8 w-8 min-h-[32px] min-w-[32px]"
+              aria-label={isLightTheme ? "Switch to archival dark theme" : "Switch to paper light theme"}
+              title={isLightTheme ? "Dark theme" : "Paper light theme"}
+            >
+              {isLightTheme ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </div>
+        <p className="truncate text-[11px] text-muted-foreground/80">
+          {getSetting("degree", "My Degree")} · Sem {getSetting("current_semester", "1")}
+        </p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen w-full bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer (zero backdrop-blur for 60fps) */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 h-full w-[min(280px,82vw)] border-r border-sidebar-border bg-sidebar bt-enter">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Solid Mobile Top Header — ZERO backdrop-filter blur, >= 44px tap targets */}
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background px-2 py-1.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="btn-icon h-11 w-11 min-h-[44px] min-w-[44px]"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <Dna className="h-4 w-4 shrink-0 text-primary" />
+            <span className="truncate font-heading text-sm font-semibold">
+              {displayName ? `${displayName}'s Ledger` : `BioTrack ${yearRange}`}
+            </span>
+          </div>
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="btn-icon h-11 w-11 min-h-[44px] min-w-[44px]"
+              aria-label={isLightTheme ? "Switch to dark theme" : "Switch to light theme"}
+            >
+              {isLightTheme ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="btn-icon h-11 w-11 min-h-[44px] min-w-[44px]"
+              aria-label="Open search"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8 lg:px-8">
+          {children}
+        </main>
+      </div>
+
+      {/* Ergonomic Mobile Bottom Navigation (< 768px) — solid surface, >= 44px tap targets */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {MOBILE_BOTTOM_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = route === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setRoute(tab.id);
+                setMobileOpen(false);
+              }}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium focus-ring",
+                active ? "text-primary" : "text-muted-foreground",
+              )}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="truncate">{tab.label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-muted-foreground focus-ring"
+          aria-label="More modules"
+        >
+          <Menu className="h-5 w-5" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* Lazy-mounted Global Search Modal */}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal />
+        </Suspense>
+      )}
+
+      {/* Solid Toast Stack — zero backdrop-blur */}
+      <div className="no-print pointer-events-none fixed bottom-20 right-3 z-[60] flex max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-4 md:right-4 md:max-w-sm">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className={cn(
+              "pointer-events-auto bt-enter flex items-center gap-2.5 rounded-lg border bg-card px-3.5 py-2.5 text-xs shadow-lg",
+              t.tone === "success" && "border-primary/40 text-foreground",
+              t.tone === "error" && "border-destructive/50 text-rose-200",
+              t.tone === "info" && "border-border text-foreground",
+            )}
+            role="status"
+          >
+            {t.tone === "success" && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+            {t.tone === "error" && <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />}
+            {t.tone === "info" && <Info className="h-4 w-4 shrink-0 text-sky-400" />}
+            <span className="flex-1">{t.message}</span>
+            <button
+              type="button"
+              onClick={() => dismissToast(t.id)}
+              className="btn-icon h-9 w-9 min-h-[36px] min-w-[36px]"
+              aria-label="Dismiss notification"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

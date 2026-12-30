@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Default: Crisp warm-slate archival dark theme (Linear / research portal aesthetic) */
+  :root,
+  html.dark {
+    --canvas: #0b0f14;
+    --surface: #121821;
+    --well: #17202c;
+    --sidebar-bg: #0e141b;
+    --hairline: rgba(148, 163, 184, 0.14);
+    --hairline-strong: rgba(148, 163, 184, 0.22);
+    --accent-teal: #14b8a6;
+    --accent-teal-text: #2dd4bf;
+    --accent-amber: #eab308;
+    --accent-amber-soft: rgba(234, 179, 8, 0.12);
+    --accent-teal-soft: rgba(45, 212, 191, 0.11);
+    --grid-line: rgba(148, 163, 184, 0.14);
+
+    --background: 213 29% 6%;        /* #0B0F14 */
+    --foreground: 210 26% 93%;       /* #E8EDF2 soft archival white */
+    --card: 216 29% 10%;             /* #121821 */
+    --card-foreground: 210 26% 93%;
+    --popover: 214 31% 13%;          /* #17202C */
+    --popover-foreground: 210 26% 93%;
+    --primary: 173 80% 40%;          /* #14B8A6 muted teal */
+    --primary-foreground: 213 42% 6%;
+    --secondary: 214 31% 13%;        /* #17202C inset well */
+    --secondary-foreground: 210 20% 90%;
+    --muted: 214 27% 13%;
+    --muted-foreground: 213 16% 62%; /* #8A99AC calm slate */
+    --accent: 174 38% 15%;
+    --accent-foreground: 210 26% 95%;
+    --destructive: 0 70% 58%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 215 20% 18%;
+    --input: 215 22% 20%;
+    --ring: 172 66% 50%;             /* #2DD4BF */
+    --chart-1: 172 66% 50%;
+    --chart-2: 173 80% 40%;
+    --chart-3: 45 93% 47%;           /* #EAB308 pending/targets */
+    --chart-4: 199 70% 56%;
+    --chart-5: 38 92% 50%;
+    --radius: 0.75rem;
+    --font-heading: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sidebar-background: 212 32% 8%;
+    --sidebar-foreground: 213 16% 72%;
+    --sidebar-primary: 172 66% 50%;
+    --sidebar-primary-foreground: 213 42% 6%;
+    --sidebar-accent: 214 31% 13%;
+    --sidebar-accent-foreground: 210 26% 95%;
+    --sidebar-border: 215 20% 16%;
+    --sidebar-ring: 172 66% 50%;
+  }
+
+  /* Optional Paper / Editorial Light theme */
+  html.light {
+    color-scheme: light;
+    --canvas: #f6f4ef;
+    --surface: #fdfcfa;
+    --well: #eeeae1;
+    --sidebar-bg: #f1eee7;
+    --hairline: rgba(30, 41, 59, 0.12);
+    --hairline-strong: rgba(30, 41, 59, 0.2);
+    --accent-teal: #0d9488;
+    --accent-teal-text: #0f766e;
+    --accent-amber: #b45309;
+    --accent-amber-soft: rgba(217, 119, 6, 0.12);
+    --accent-teal-soft: rgba(13, 148, 136, 0.1);
+    --grid-line: rgba(30, 41, 59, 0.1);
+
+    --background: 43 26% 95%;        /* #F6F4EF warm archival paper */
+    --foreground: 211 28% 13%;       /* #18212B deep slate ink */
+    --card: 40 33% 99%;              /* #FDFCFA crisp card */
+    --card-foreground: 211 28% 13%;
+    --popover: 42 26% 91%;           /* #EEEAE1 */
+    --popover-foreground: 211 28% 13%;
+    --primary: 175 84% 32%;          /* #0D9488 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 42 26% 91%;         /* #EEEAE1 */
+    --secondary-foreground: 211 24% 20%;
+    --muted: 42 22% 90%;
+    --muted-foreground: 212 14% 41%; /* #5A6776 */
+    --accent: 174 34% 89%;
+    --accent-foreground: 175 84% 22%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 16% 84%;
+    --input: 215 16% 80%;
+    --ring: 175 84% 32%;
+    --sidebar-background: 42 24% 92%;
+    --sidebar-foreground: 211 20% 30%;
+    --sidebar-primary: 175 84% 32%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 42 20% 87%;
+    --sidebar-accent-foreground: 211 28% 13%;
+    --sidebar-border: 215 16% 82%;
+    --sidebar-ring: 175 84% 32%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--hairline);
+    @apply outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+    background-color: var(--canvas);
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: hsl(var(--foreground));
+    @apply font-body;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background: var(--accent-teal-soft);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--hairline-strong);
+    border-radius: 999px;
+  }
+
+  html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.75);
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Zero backdrop-filter blur on scrolling cards/panels for locked 60fps on low-end mobile */
+  .panel {
+    background-color: var(--surface);
+    border: 1px solid var(--hairline);
+    @apply rounded-xl;
+  }
+
+  .panel-modal {
+    background-color: var(--surface);
+    border: 1px solid var(--hairline-strong);
+    @apply rounded-xl;
+  }
+
+  .panel-subtle {
+    background-color: var(--well);
+    border: 1px solid var(--hairline);
+    @apply rounded-lg;
+  }
+
+  .hairline {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    @apply text-[10px] uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .stat-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+  }
+
+  .goal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(234, 179, 8, 0.28);
+    background-color: var(--accent-amber-soft);
+    color: var(--accent-amber);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .nav-item {
+    @apply flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-muted-foreground hover:text-foreground;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .nav-item:hover {
+    background-color: var(--well);
+  }
+
+  .nav-item-active {
+    background-color: var(--accent-teal-soft);
+    color: hsl(var(--foreground));
+    box-shadow: inset 2px 0 0 var(--accent-teal);
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .field-input {
+    background-color: var(--canvas);
+    border: 1px solid var(--hairline-strong);
+    @apply min-h-[42px] w-full rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    background-color: var(--accent-teal);
+    color: hsl(var(--primary-foreground));
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold hover:opacity-90 active:scale-[0.99] focus-ring disabled:pointer-events-none disabled:opacity-50;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .btn-secondary {
+    background-color: var(--well);
+    border: 1px solid var(--hairline-strong);
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-secondary-foreground hover:opacity-90 active:scale-[0.99] focus-ring disabled:pointer-events-none disabled:opacity-50;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-ring;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--well);
+  }
+
+  .btn-icon {
+    @apply inline-flex h-10 w-10 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-ring;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .btn-icon:hover {
+    background-color: var(--well);
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-destructive px-3.5 py-2 text-sm font-semibold text-destructive-foreground hover:opacity-90 active:scale-[0.99] focus-ring disabled:pointer-events-none disabled:opacity-50;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .table-head-cell {
+    @apply px-3.5 py-2.5 text-left font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .bt-cv-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 240px;
+  }
+}
+
+@keyframes btEnter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bt-enter {
+  animation: btEnter 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bt-bar-fill {
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bt-bar-v {
+  transform-origin: bottom center;
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-enter,
+  .bt-bar-fill,
+  .bt-bar-v,
+  .animate-spin {
+    animation: none !important;
+    transition: none !important;
+  }
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-icon,
+  .btn-danger,
+  .nav-item {
+    transition: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
