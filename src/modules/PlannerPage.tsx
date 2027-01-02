@@ -143,11 +143,11 @@ export function PlannerPage() {
         description="Monthly event calendar aggregated across all modules, live Pomodoro & Deep Work timer, study session logger, and habit streaks."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Today Focus" value={`${todayMinutes}m`} hint="Logged focus minutes today" accent />
-        <StatTile label="Total Focus Hours" value={`${(totalMinutes / 60).toFixed(1)}h`} hint={`${data.StudySession.length} recorded sessions`} />
-        <StatTile label="Longest Streak" value={`${longestStreak}d`} hint="Active daily habit streak" />
-        <StatTile label="Upcoming Events" value={eventsByDate.size} hint="Dated deadlines across BioTrack" />
+      <div className="bt-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile label="Today Focus" value={`${todayMinutes}m`} hint="Logged focus minutes today" tone="teal" accent />
+        <StatTile label="Total Focus Hours" value={`${(totalMinutes / 60).toFixed(1)}h`} hint={`${data.StudySession.length} recorded sessions`} tone="sky" />
+        <StatTile label="Longest Streak" value={`${longestStreak}d`} hint="Active daily habit streak" tone="amber" />
+        <StatTile label="Upcoming Events" value={eventsByDate.size} hint="Dated deadlines across BioTrack" tone="indigo" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
@@ -233,11 +233,49 @@ export function PlannerPage() {
               ))}
             </div>
 
-            <div className="panel-subtle flex flex-col items-center justify-center py-6">
-              <span className="stat-num text-5xl font-semibold tracking-wider text-foreground">{mm}:{ss}</span>
-              <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {running ? "Focusing…" : "Ready"}
-              </span>
+            <div className="panel-hero flex flex-col items-center justify-center py-6">
+              {(() => {
+                const totalSecs = Math.max(1, modeMinutes * 60);
+                const progress = 1 - secondsLeft / totalSecs;
+                const r = 64;
+                const c = 2 * Math.PI * r;
+                const offset = c * (1 - progress);
+                return (
+                  <div className="relative flex h-[152px] w-[152px] items-center justify-center">
+                    <svg width="152" height="152" className="-rotate-90" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="btPomoRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#14b8a6" />
+                          <stop offset="55%" stopColor="#38bdf8" />
+                          <stop offset="100%" stopColor="#818cf8" />
+                        </linearGradient>
+                      </defs>
+                      <circle cx="76" cy="76" r={r} fill="none" stroke="var(--hairline-strong)" strokeWidth="7" opacity="0.45" />
+                      <circle
+                        cx="76"
+                        cy="76"
+                        r={r}
+                        fill="none"
+                        stroke="url(#btPomoRing)"
+                        strokeWidth="7"
+                        strokeLinecap="round"
+                        strokeDasharray={c}
+                        strokeDashoffset={offset}
+                      />
+                    </svg>
+                    <div className="absolute flex flex-col items-center">
+                      <span className="stat-num text-3xl font-semibold tracking-wider text-foreground">{mm}:{ss}</span>
+                      <span className="mt-1 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${running ? "bt-pulse-dot" : ""}`}
+                          style={{ background: running ? "var(--accent-teal)" : "var(--hairline-strong)" }}
+                        />
+                        {running ? "Focusing…" : "Ready"}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <Field label="Link to subject or milestone (optional)">
@@ -355,8 +393,8 @@ export function PlannerPage() {
                     </div>
                   </button>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 font-mono text-xs text-amber-300"><Flame className="h-3.5 w-3.5" />{h.streak}d</span>
-                    <button className="btn-ghost h-7 w-7 p-0 text-rose-300" onClick={() => setDeleteHabit({ id: h.id, name: h.name })} aria-label={`Delete ${h.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                    <span className="inline-flex items-center gap-1 font-mono text-xs" style={{ color: "var(--accent-amber)" }}><Flame className="h-3.5 w-3.5" />{h.streak}d</span>
+                    <button className="btn-ghost h-7 w-7 p-0" style={{ color: "var(--accent-rose)" }} onClick={() => setDeleteHabit({ id: h.id, name: h.name })} aria-label={`Delete ${h.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </div>
               );
@@ -377,7 +415,7 @@ export function PlannerPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="stat-num text-primary font-semibold">{s.minutes}m</span>
-                    <button className="text-rose-300 hover:text-rose-200" onClick={() => void deleteRecord("StudySession", s.id)} aria-label="Delete session"><Trash2 className="h-3.5 w-3.5" /></button>
+                    <button style={{ color: "var(--accent-rose)" }} className="hover:opacity-80" onClick={() => void deleteRecord("StudySession", s.id)} aria-label="Delete session"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </div>
               ))}

@@ -202,12 +202,14 @@ export function DashboardPage() {
         const examLabel = getSetting("english_exam_label", "IELTS");
         const examTarget = getSetting("ielts_target_range", "7.0 – 7.5");
         return (
-          <div key={id} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div key={id} className="bt-stagger grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
             <StatTile
               label="Roadmap Progress"
               value={`${metrics.rmPct}%`}
               pill={<span className="goal-pill">{metrics.rmDone} / {metrics.rmTotal}</span>}
               icon={CheckCircle2}
+              tone="teal"
+              ring={metrics.rmPct}
               accent={metrics.rmDone > 0}
               action={
                 <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setRoute("roadmap")}>
@@ -221,9 +223,10 @@ export function DashboardPage() {
               hint={metrics.currentCgpa !== null ? `/ ${metrics.scaleMax} · ${metrics.earned}/${metrics.registered} cr` : undefined}
               pill={<span className="goal-pill">Goal {cgpaTarget} CGPA</span>}
               icon={GraduationCap}
+              tone="indigo"
               accent={metrics.currentCgpa !== null}
               action={
-                <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setRoute("academics")}>
+                <button type="button" className="text-xs font-medium hover:underline" style={{ color: "var(--accent-indigo)" }} onClick={() => setRoute("academics")}>
                   {metrics.currentCgpa !== null ? "Transcript →" : "Add score →"}
                 </button>
               }
@@ -233,8 +236,10 @@ export function DashboardPage() {
               value={`${metrics.totalHours}h`}
               hint={`${data.Skill.length} skills tracked`}
               icon={Clock}
+              tone="sky"
+              accent={metrics.totalHours > 0}
               action={
-                <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setRoute("planner")}>
+                <button type="button" className="text-xs font-medium hover:underline" style={{ color: "var(--accent-sky)" }} onClick={() => setRoute("planner")}>
                   Start focus →
                 </button>
               }
@@ -244,9 +249,10 @@ export function DashboardPage() {
               value={metrics.latestIelts !== null ? metrics.latestIelts.toFixed(1) : "—"}
               pill={<span className="goal-pill">Goal {examTarget}</span>}
               icon={Languages}
+              tone="amber"
               accent={metrics.latestIelts !== null}
               action={
-                <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => setRoute("ielts")}>
+                <button type="button" className="text-xs font-medium hover:underline" style={{ color: "var(--accent-amber)" }} onClick={() => setRoute("ielts")}>
                   {metrics.latestIelts !== null ? "History →" : "Add score →"}
                 </button>
               }
@@ -263,18 +269,21 @@ export function DashboardPage() {
             label: `Monthly roadmap · ${formatMonth(metrics.curMonth)}`,
             meta: `${metrics.monthDone} / ${metrics.monthTasks.length} tasks`,
             pct: metrics.monthPct,
+            tone: "teal" as const,
             onClick: () => setRoute("roadmap"),
           },
           {
             label: "Daily research & study habits",
             meta: `${metrics.habitsDoneToday} / ${data.Habit.length} today`,
             pct: habitPct,
+            tone: "amber" as const,
             onClick: () => setRoute("planner"),
           },
           {
             label: `Semester ${metrics.currentSem} coursework`,
             meta: `${metrics.semCompleted} / ${metrics.semSubjects.length} subjects · ${metrics.registered} cr`,
             pct: semPct,
+            tone: "indigo" as const,
             onClick: () => setRoute("academics"),
           },
         ];
@@ -296,15 +305,15 @@ export function DashboardPage() {
                   key={row.label}
                   type="button"
                   onClick={row.onClick}
-                  className="flex w-full items-center gap-3.5 py-2.5 text-left hover:opacity-90 focus-ring rounded-lg"
+                  className="flex w-full items-center gap-3.5 py-2.5 text-left hover:opacity-90 focus-ring rounded-xl"
                 >
-                  <ProgressRing value={row.pct} size={38} strokeWidth={3.5} />
+                  <ProgressRing value={row.pct} size={40} strokeWidth={3.5} tone={row.tone} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-medium text-foreground">{row.label}</span>
                       <span className="stat-num shrink-0 text-xs text-muted-foreground">{row.meta}</span>
                     </div>
-                    <ProgressBar value={row.pct} className="mt-1.5" />
+                    <ProgressBar value={row.pct} tone={row.tone} className="mt-1.5" />
                   </div>
                 </button>
               ))}
@@ -437,41 +446,48 @@ export function DashboardPage() {
 
       case "portfolio_snapshot":
         return (
-          <div key={id} className="grid gap-3 md:grid-cols-3">
+          <div key={id} className="bt-stagger grid gap-3.5 md:grid-cols-3">
             <SectionCard
               title="GitHub Portfolio"
+              className="bt-tile-lift"
               actions={
                 <button className="btn-ghost text-xs" onClick={() => setRoute("projects")}>
                   View <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               }
             >
-              <div className="flex items-center gap-2 text-2xl font-semibold stat-num">
-                <GitBranch className="h-5 w-5 text-primary" />
+              <div className="flex items-center gap-2.5 text-2xl font-semibold stat-num">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border" style={{ background: "var(--accent-indigo-soft)", borderColor: "rgba(129,140,248,0.28)", color: "var(--accent-indigo)" }}>
+                  <GitBranch className="h-4 w-4" />
+                </span>
                 {metrics.completedProjects} / {metrics.portfolioProjects.length}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {metrics.projectTasksDone} of {data.ProjectTask.length} project tasks complete
               </p>
               <ProgressBar
                 className="mt-3"
+                tone="indigo"
                 value={data.ProjectTask.length ? (metrics.projectTasksDone / data.ProjectTask.length) * 100 : 0}
               />
             </SectionCard>
 
             <SectionCard
               title="Internships & CRM"
+              className="bt-tile-lift"
               actions={
                 <button className="btn-ghost text-xs" onClick={() => setRoute("research")}>
                   View <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               }
             >
-              <div className="flex items-center gap-2 text-2xl font-semibold stat-num">
-                <FlaskConical className="h-5 w-5 text-primary" />
+              <div className="flex items-center gap-2.5 text-2xl font-semibold stat-num">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border" style={{ background: "var(--accent-sky-soft)", borderColor: "rgba(56,189,248,0.28)", color: "var(--accent-sky)" }}>
+                  <FlaskConical className="h-4 w-4" />
+                </span>
                 {metrics.activeInternships} / {data.Internship.length}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Summer 2027 &amp; 2028 goals · {data.ResearchContact.length} lab contacts
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -483,20 +499,23 @@ export function DashboardPage() {
 
             <SectionCard
               title="Scholarships & M.Sc."
+              className="bt-tile-lift"
               actions={
                 <button className="btn-ghost text-xs" onClick={() => setRoute("scholarships")}>
                   View <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               }
             >
-              <div className="flex items-center gap-2 text-2xl font-semibold stat-num">
-                <Award className="h-5 w-5 text-primary" />
+              <div className="flex items-center gap-2.5 text-2xl font-semibold stat-num">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border" style={{ background: "var(--accent-amber-soft)", borderColor: "rgba(251,191,36,0.3)", color: "var(--accent-amber)" }}>
+                  <Award className="h-4 w-4" />
+                </span>
                 {metrics.scholarshipsApplied} / {data.Scholarship.length}
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 {metrics.fullyFundedCount} fully funded tracked · {data.University.length} M.Sc. programmes
               </p>
-              <p className="mt-2 text-[11px] text-amber-300/90">
+              <p className="mt-2 text-[11px]" style={{ color: "var(--accent-amber)" }}>
                 {data.University.filter((u) => u.verified).length} of {data.University.length} programmes verified
               </p>
             </SectionCard>
@@ -576,16 +595,16 @@ export function DashboardPage() {
       />
 
       <div className="space-y-5">
-        {/* MyStudyLife-inspired Calm "What's Next" Top Strip */}
+        {/* MyStudyLife-inspired Calm "What's Next" Liquid-Glass Hero Strip */}
         <section
           aria-label="What's next"
-          className="panel p-5 space-y-4"
+          className="panel-hero p-5 space-y-4"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="label-mono flex items-center gap-1.5" style={{ color: "var(--accent-teal-text)" }}>
-                  <Target className="h-3.5 w-3.5" />
+                  <span className="bt-float inline-flex"><Target className="h-3.5 w-3.5" /></span>
                   What&apos;s Next
                 </p>
                 {metrics.nearestExam && (
@@ -630,8 +649,7 @@ export function DashboardPage() {
                     >
                       {metrics.nextBestTask.track}
                     </span>
-                    <span className="stat-num">{formatMonth(metrics.nextBestTask.month)}</span>
-                    <span className="stat-num">{normalizeTaskProgress(metrics.nextBestTask)}% complete</span>
+                    <span className="stat-num">{formatMonth(metrics.nextBestTask.month)} · {normalizeTaskProgress(metrics.nextBestTask)}% complete</span>
                   </div>
                 </>
               ) : (
@@ -719,6 +737,16 @@ export function DashboardPage() {
         >
           <ContributionHeatmap data={data} weeks={12} />
         </SectionCard>
+
+        {/* Colorful Multi-Track Distribution Visual */}
+        {data.RoadmapTask.length > 0 && (
+          <SectionCard
+            title="Curriculum Track Mix"
+            description="Color-coded distribution of your active roadmap milestones by domain."
+          >
+            <TrackMixVisual tasks={data.RoadmapTask} />
+          </SectionCard>
+        )}
       </div>
 
       <Modal
@@ -787,6 +815,53 @@ export function DashboardPage() {
           <QuickAddModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
         </Suspense>
       )}
+    </div>
+  );
+}
+
+function TrackMixVisual({ tasks }: { tasks: Array<{ track: string; status: string }> }) {
+  const counts = new Map<string, { total: number; done: number }>();
+  tasks.forEach((t) => {
+    const key = t.track || "general";
+    const entry = counts.get(key) || { total: 0, done: 0 };
+    entry.total += 1;
+    if (t.status === "done") entry.done += 1;
+    counts.set(key, entry);
+  });
+  const sorted = Array.from(counts.entries()).sort((a, b) => b[1].total - a[1].total);
+  const grandTotal = tasks.length || 1;
+  return (
+    <div className="space-y-3" data-chart="true">
+      <div className="flex h-3 w-full overflow-hidden rounded-full border border-border/60" style={{ background: "var(--glass-well-bg)" }}>
+        {sorted.map(([track, info]) => {
+          const ac = accentFor(track);
+          const pct = (info.total / grandTotal) * 100;
+          return (
+            <div
+              key={track}
+              title={`${track}: ${info.done}/${info.total}`}
+              className="h-full transition-opacity duration-150 hover:opacity-80"
+              style={{ width: `${pct}%`, backgroundColor: ac.dot }}
+            />
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {sorted.map(([track, info]) => {
+          const ac = accentFor(track);
+          return (
+            <span
+              key={track}
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium"
+              style={{ background: ac.bg, borderColor: ac.border, color: ac.text }}
+            >
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ac.dot }} />
+              <span className="capitalize">{track.replace(/-/g, " ")}</span>
+              <span className="stat-num opacity-80">{info.done}/{info.total}</span>
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

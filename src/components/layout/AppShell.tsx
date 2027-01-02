@@ -129,9 +129,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     : "—";
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-sidebar">
+    <div className="flex h-full flex-col glass-chrome">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/35 bg-primary/15 text-primary">
+        <div
+          className="bt-float flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+          style={{
+            background: "linear-gradient(135deg, #14b8a6 0%, #06b6d4 52%, #6366f1 100%)",
+            boxShadow: "0 8px 20px -8px rgba(20, 184, 166, 0.65), inset 0 1px 0 0 rgba(255,255,255,0.35)",
+          }}
+        >
           <Dna className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -249,26 +255,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-clip bg-background">
+    <div className="relative flex min-h-screen w-full overflow-x-clip bg-background">
+      {/* Fixed ambient aurora mesh behind translucent liquid-glass cards (transform-only, zero blur) */}
+      <div className="bt-ambient-mesh no-print" aria-hidden="true">
+        <div className="bt-orb bt-orb-1" />
+        <div className="bt-orb bt-orb-2" />
+        <div className="bt-orb bt-orb-3" />
+      </div>
+
       {/* Desktop Sidebar */}
-      <aside className="no-print sticky top-0 hidden h-screen w-60 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
+      <aside className="no-print sticky top-0 z-20 hidden h-screen w-60 shrink-0 border-r border-sidebar-border glass-chrome lg:block">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer (zero backdrop-blur for 60fps) */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 h-full w-[min(280px,82vw)] border-r border-sidebar-border bg-sidebar bt-enter">
+          <div className="fixed inset-0 bg-black/65" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 h-full w-[min(280px,82vw)] border-r border-sidebar-border glass-chrome bt-enter">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Solid Mobile Top Header — ZERO backdrop-filter blur, >= 44px tap targets */}
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background px-2 py-1.5 lg:hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        {/* Liquid-tinted Mobile Top Header — ZERO backdrop-filter blur, >= 44px tap targets */}
+        <header className="no-print glass-chrome sticky top-0 z-30 flex items-center justify-between border-b border-border px-2 py-1.5 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -278,7 +291,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <Dna className="h-4 w-4 shrink-0 text-primary" />
+            <span
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-white"
+              style={{ background: "linear-gradient(135deg, #14b8a6 0%, #6366f1 100%)" }}
+            >
+              <Dna className="h-3.5 w-3.5" />
+            </span>
             <span className="truncate font-heading text-sm font-semibold">
               {displayName ? `${displayName}'s Ledger` : `BioTrack ${yearRange}`}
             </span>
@@ -303,15 +321,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8 lg:px-8">
+        <main key={route} className="bt-enter mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 pb-24 sm:px-6 md:pb-8 lg:px-8">
           {children}
         </main>
       </div>
 
-      {/* Ergonomic Mobile Bottom Navigation (< 768px) — solid surface, >= 44px tap targets */}
+      {/* Ergonomic Mobile Bottom Navigation (< 768px) — glass chrome, >= 44px tap targets */}
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="no-print glass-chrome fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {MOBILE_BOTTOM_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -326,11 +344,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               }}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium focus-ring",
-                active ? "text-primary" : "text-muted-foreground",
+                "relative flex min-h-[58px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium active:scale-[0.94] focus-ring",
+                active ? "text-foreground" : "text-muted-foreground",
               )}
+              style={{ transition: "transform 140ms ease, opacity 140ms ease" }}
             >
-              <Icon className="h-5 w-5" />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="h-0.5 w-6 rounded-full"
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    background: "linear-gradient(90deg, #14b8a6, #6366f1)",
+                  }}
+                />
+              )}
+              <span
+                className={cn(
+                  "flex h-7 w-10 items-center justify-center rounded-full",
+                  active && "text-primary",
+                )}
+                style={
+                  active
+                    ? { background: "linear-gradient(135deg, rgba(20,184,166,0.22), rgba(99,102,241,0.16))" }
+                    : undefined
+                }
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
               <span className="truncate">{tab.label}</span>
             </button>
           );
@@ -338,10 +380,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-muted-foreground focus-ring"
+          className="flex min-h-[58px] min-w-[44px] flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-muted-foreground active:scale-[0.94] focus-ring"
           aria-label="More modules"
         >
-          <Menu className="h-5 w-5" />
+          <span className="flex h-7 w-10 items-center justify-center rounded-full">
+            <Menu className="h-[18px] w-[18px]" />
+          </span>
           <span>More</span>
         </button>
       </nav>

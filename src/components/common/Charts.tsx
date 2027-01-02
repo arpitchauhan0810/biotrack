@@ -32,7 +32,7 @@ export function StackedBarChart({
     <div data-chart="true" role="img" aria-label="Monthly progress bar chart" className="w-full space-y-3">
       <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: "var(--accent-teal)" }} />
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: "linear-gradient(135deg, #14b8a6, #6366f1)" }} />
           {doneLabel}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -61,7 +61,7 @@ export function StackedBarChart({
                   >
                     <div
                       className="w-full"
-                      style={{ height: `${donePct}%`, backgroundColor: "var(--accent-teal)" }}
+                      style={{ height: `${donePct}%`, background: "linear-gradient(180deg, #2dd4bf 0%, #06b6d4 52%, #6366f1 100%)" }}
                     />
                   </div>
                 </div>
@@ -113,7 +113,7 @@ export function SimpleBarChart({
               >
                 <div
                   className="bt-bar-v w-full rounded-t"
-                  style={{ height: `${d.value > 0 ? Math.max(5, pct) : 0}%`, backgroundColor: "var(--accent-teal)" }}
+                  style={{ height: `${d.value > 0 ? Math.max(5, pct) : 0}%`, background: "linear-gradient(180deg, #38bdf8 0%, #14b8a6 55%, #6366f1 100%)" }}
                   title={`${d.label}: ${d.display ?? `${d.value}${unit}`}`}
                 />
               </div>
@@ -153,10 +153,10 @@ export function HorizontalMeterList({
               </span>
               <span className="stat-num shrink-0 text-muted-foreground">{item.value}{unit}</span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: "var(--well)" }}>
+            <div className="h-2 w-full overflow-hidden rounded-full border border-border/50" style={{ background: "var(--glass-well-bg)" }}>
               <div
                 className="bt-bar-fill h-full w-full rounded-full"
-                style={{ transform: `scaleX(${ratio})`, backgroundColor: "var(--accent-teal)" }}
+                style={{ transform: `scaleX(${ratio})`, background: "linear-gradient(90deg, #14b8a6, #06b6d4, #6366f1)" }}
               />
             </div>
           </div>
@@ -213,6 +213,18 @@ export function SparklineTrend({
   return (
     <div data-chart="true" role="img" aria-label="Trend line chart" className="w-full space-y-2">
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full overflow-visible" style={{ height }}>
+        <defs>
+          <linearGradient id="btSparkArea" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.34" />
+            <stop offset="65%" stopColor="#6366f1" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="btSparkStroke" gradientUnits="userSpaceOnUse" x1={padX} y1="0" x2={w - padX} y2="0">
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="55%" stopColor="#38bdf8" />
+            <stop offset="100%" stopColor="#818cf8" />
+          </linearGradient>
+        </defs>
         <line x1={padX} y1={padY} x2={w - padX} y2={padY} stroke="var(--grid-line)" strokeDasharray="3 3" strokeWidth="1" />
         <line x1={padX} y1={h / 2} x2={w - padX} y2={h / 2} stroke="var(--grid-line)" strokeDasharray="3 3" strokeWidth="1" />
         <line x1={padX} y1={h - padY} x2={w - padX} y2={h - padY} stroke="var(--grid-line)" strokeWidth="1" />
@@ -234,11 +246,12 @@ export function SparklineTrend({
           </>
         )}
 
-        {areaPath && <path d={areaPath} fill="var(--accent-teal)" fillOpacity="0.12" />}
-        {coords.length > 1 && <path d={linePath} fill="none" stroke="var(--accent-teal)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />}
+        {areaPath && <path d={areaPath} fill="url(#btSparkArea)" />}
+        {coords.length > 1 && <path d={linePath} fill="none" stroke="url(#btSparkStroke)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
         {coords.map((c, i) => (
           <g key={i}>
-            <circle cx={c.x} cy={c.y} r="3.6" fill="var(--surface)" stroke="var(--accent-teal)" strokeWidth="2" />
+            <circle cx={c.x} cy={c.y} r="5.8" fill="#2dd4bf" fillOpacity="0.18" />
+            <circle cx={c.x} cy={c.y} r="3.4" fill="var(--surface-solid)" stroke="url(#btSparkStroke)" strokeWidth="2" />
             <title>{`${c.label}: ${c.value}${unit}`}</title>
           </g>
         ))}

@@ -45,12 +45,12 @@ export function ContributionHeatmap({ data, weeks = 12 }: { data: BioTrackData; 
     return { cells: list, activeDays: active, totalMinutes: mins };
   }, [data.Habit, data.ResearchLog, data.StudySession, weeks]);
 
-  const opacityByLevel: Record<number, number> = {
-    0: 1,
-    1: 0.28,
-    2: 0.5,
-    3: 0.75,
-    4: 1,
+  const colorByLevel: Record<number, string> = {
+    0: "var(--well)",
+    1: "rgba(20, 184, 166, 0.32)",
+    2: "linear-gradient(135deg, #14b8a6, #06b6d4)",
+    3: "linear-gradient(135deg, #06b6d4, #6366f1)",
+    4: "linear-gradient(135deg, #2dd4bf, #818cf8, #ec4899)",
   };
 
   return (
@@ -71,11 +71,10 @@ export function ContributionHeatmap({ data, weeks = 12 }: { data: BioTrackData; 
             <div
               key={cell.iso}
               title={`${formatDate(cell.iso)}: ${cell.score === 0 ? "No activity" : `${cell.score} activity pts`}`}
-              className="h-3.5 w-3.5 rounded-[3px]"
+              className="h-3.5 w-3.5 rounded-[4px] transition-transform duration-150 hover:scale-125"
               style={{
-                backgroundColor: cell.level === 0 ? "var(--well)" : "var(--accent-teal)",
-                opacity: opacityByLevel[cell.level],
-                border: cell.level === 0 ? "1px solid var(--hairline)" : "none",
+                background: colorByLevel[cell.level],
+                border: cell.level === 0 ? "1px solid var(--hairline)" : "1px solid rgba(255,255,255,0.14)",
               }}
             />
           ))}
@@ -86,10 +85,9 @@ export function ContributionHeatmap({ data, weeks = 12 }: { data: BioTrackData; 
         {[0, 1, 2, 3, 4].map((lvl) => (
           <span
             key={lvl}
-            className="h-2.5 w-2.5 rounded-[2px]"
+            className="h-2.5 w-2.5 rounded-[3px]"
             style={{
-              backgroundColor: lvl === 0 ? "var(--well)" : "var(--accent-teal)",
-              opacity: opacityByLevel[lvl],
+              background: colorByLevel[lvl],
               border: lvl === 0 ? "1px solid var(--hairline)" : "none",
             }}
           />
