@@ -8,18 +8,33 @@
 
 **Live app:** [biotrack-seven-chi.vercel.app](https://biotrack-seven-chi.vercel.app) · **Repository:** [github.com/arpitchauhan0810/biotrack](https://github.com/arpitchauhan0810/biotrack)
 
-Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** (with optional **Supabase** cloud sync). Zero paid APIs, zero mandatory accounts, zero `recharts` bloat, and zero `backdrop-filter: blur()` so it runs smoothly at 60fps even on low-end mobile devices.
+Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB + Supabase Auth/RLS** (installable PWA). Zero paid APIs, zero `recharts` bloat, and zero `backdrop-filter: blur()` so it runs smoothly at 60fps even on low-end mobile devices.
 
 > **Honest Progress Model:** BioTrack separates *lifecycle status* (`todo` → `in_progress` → `done`, with `0–100%` partial progress steppers) from *verification status* (`unverified` → `awaiting_verification` → `verified`), so marks, certificates, and admission requirements never appear proven until confirmed.
 
 ---
 
+## Screenshots
+
+| Sunlit Liquid-Glass Light (Default) | Archival Dark Mode |
+| :---: | :---: |
+| ![BioTrack Dashboard Light Mode](docs/screenshots/dashboard-light.png) | ![BioTrack Dashboard Dark Mode](docs/screenshots/dashboard-dark.png) |
+| **Discover & Living Biosciences Catalog** | **Offline Bio Lab Tools (DNA / FASTA / Solutions / qPCR)** |
+| ![BioTrack Discover and Live Catalog](docs/screenshots/discover-catalog.png) | ![BioTrack Bio Lab Tools](docs/screenshots/bio-lab-tools.png) |
+
+---
+
 ## Key Highlights
 
-- **Hybrid Onboarding (`1A`):**
-  - 4 one-tap starter presets: **Bioinformatics / Biotech**, **CS & Engineering**, **Competitive Exam Prep**, and **Blank**.
-  - Fast 3-field quick form (`Course / Stream`, `Target Goal`, `End Date`).
-  - Collapsible **Customize Milestones & Paste Syllabus** drawer with a deterministic local rule-based parser (splits units, bullets, weeks, and lists offline — zero API required; optional user-entered BYOK Gemini API key stored strictly in `localStorage` only when provided).
+- **Auth, Cloud Sync & Adaptive 3-Step Onboarding (`Phase 2`):**
+  - Liquid-glass **Sign Up / Sign In** gate powered by **Supabase Auth** (persistent sessions across visits, optional Google OAuth, plus local guest fallback) with **18 owner-only RLS tables** (`${userId}::${recordId}` multi-tenant primary key isolation) and debounced background auto-sync.
+  - **4 one-tap starter presets** (`Bioinformatics / Biotech`, `CS & Engineering`, `Competitive Exam Prep`, `Blank`) + **3-step adaptive questionnaire** (primary mission, target countries, funding rule, already-known skills auto-boosted to `50%`, daily hours, Pomodoro default `25m/50m/90m`) + deterministic **Paste Syllabus** parser (optional BYOK Gemini key in `localStorage` only).
+- **Living Biosciences Engine & Utility Belt (`Phase 1`):**
+  - **Discover & Opportunities:** 25 curated official internships (EMBL, Amgen Scholars, DAAD WISE, MPI-CBG, ETH, EPFL, IASc/IISc, NCBS, CSIR-IGIB, TIFR), EU M.Sc. programmes & scholarships with `cycleYear`, `lastCheckedAt`, 1-click **`Track in Ledger`**, community **`Report change`** GitHub Issue links, and a **weekly GitHub Actions freshness watcher** ([`catalog-watch.yml`](.github/workflows/catalog-watch.yml)).
+  - **Live OpenAlex & Europe PMC Finder:** Zero-key live search for recent (2024+) biosciences papers, active PIs & labs by country → 1-click **`Save Paper`** or **`Track PI`**.
+  - **3-Year B.Sc. → European ECTS Gap Mapper:** Auto-categorized credits (`Biology`, `Math & Stats`, `CS & Bioinfo`, `Chem/Biochem`, `Wet-Lab`), editable conversion multiplier, and per-subject override dropdown.
+  - **Offline Bio Lab Tools:** DNA / FASTA Analyzer (GC%, A/T/G/C composition bar, Tm, MW, Rev-Comp, RNA, translation, 6-frame ORF finder), Molarity / `C₁V₁=C₂V₂` / Serial Dilution planner, and qPCR **`2⁻ΔΔCt`** fold-change calculator.
+  - **1-Click `.ics` Calendar Export:** Sync dated exams, deadlines, revisions & follow-ups into Google, Apple, or Outlook Calendar.
 - **MyStudyLife-Inspired Calm UX:**
   - **What's Next** priority top strip showing today's top milestone, nearest exam countdown pill, `0–100%` partial progress stepper, `Start focus`, `Mark done`, and inline **`+ Quick add`** (task/milestone/exam).
   - Deterministic **color-coded subject & track dots** across Dashboard, Roadmap, Academics, Weekly Schedule, and Exam Countdowns.
@@ -36,8 +51,8 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** 
   - Compact **Storage Usage Meter** with **50 MB soft warning** and **100 MB alert threshold**.
   - **Metadata-only JSON backups by default** so sync files stay fast and lightweight.
 - **Visual System & Mobile Performance:**
-  - **Archival Dark** default (`#0B0F14` canvas, `#121821` cards, `#17202C` wells, muted teal `#14B8A6`/`#2DD4BF`, warm amber `#EAB308` for targets) + **Paper / Editorial Light** toggle (`#F6F4EF` / `#FDFCFA` / `#EEEAE1`).
-  - Zero-dependency SVG/CSS charts (`Charts.tsx`, **`~6 kB`**), `React.lazy` route & modal splitting, Roadmap pagination, `content-visibility: auto`, `< 768px` ergonomic bottom nav (`>= 44px` tap targets), `prefers-reduced-motion`, and offline-first PWA service worker (`sw.js`).
+  - **Sunlit Liquid-Glass Light** default (`#F2F4F8` canvas, frosted translucent cards over moving aurora mesh orbs, teal/cyan/indigo/amber domain accents) + **Archival Dark** toggle (`#080C12` canvas) with specular rims and GPU `transform`/`opacity`-only micro-animations.
+  - **Zero `backdrop-filter: blur()`** on scrolling surfaces, zero-dependency SVG/CSS charts (`Charts.tsx`, **`~7 kB`**), circular Pomodoro progress ring, multi-hue 12-week heatmap, `Curriculum Track Mix` bar, `React.lazy` route & modal splitting, `< 768px` ergonomic bottom nav (`>= 44px` tap targets), `prefers-reduced-motion`, and offline-capable PWA service worker (`sw.js` v9, network-first catalog).
 
 ---
 
@@ -58,6 +73,8 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS + Zod v4 + IndexedDB** 
 | **K. Calendar & Focus** | Monthly calendar, Week A/B rotating block schedule, Exam Countdown subtasks, subject/milestone-linked Pomodoro timer, habits/streaks, weekly 1-line reflections |
 | **L. Document Vault** | Private IndexedDB Blob storage, 50/100 MB Storage Usage Meter, metadata-only backup mode |
 | **M. Final-Year Research Manager** | Proposal, supervisor, objectives, literature review linked to Paper Library, methodology, datasets, chapters, viva prep |
+| **Discover & Catalog** | Living biosciences catalog (25 official calls), weekly GitHub Actions watcher, zero-key OpenAlex & Europe PMC lab/paper search |
+| **Bio Lab Tools** | Offline DNA/FASTA analyzer, 6-frame ORF finder, molarity/dilution/serial dilution planner, qPCR `2⁻ΔΔCt` calculator |
 | **Settings & Backup** | Theme toggle, editable profile, Blueprint sharing (`#/blueprint/...`), Zod `schemaVersion: 2` JSON import/export, CSV exports, blank/template reset, browser notifications, optional Supabase sync |
 
 ---
@@ -80,7 +97,7 @@ npm run dev
 | `npm run test` | Run Vitest unit tests (`src/`) |
 | `npm run build` | Type-check and build production bundle to `dist/` |
 | `npm run preview` | Preview production build locally |
-| `npm run test:e2e` | Run Playwright E2E suite (incl. `360×800` `4x` CPU throttle & offline SW) |
+| `npm run test:e2e` | Run all 12 Playwright E2E tests (incl. 16 routes at `360×800` `4x` CPU throttle & offline SW) |
 
 *(First time running Playwright locally: `npx playwright install chromium`.)*
 
