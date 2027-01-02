@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Pause, RotateCcw, Plus, CheckCircle2, Circle, Flame, Trash2, ChevronLeft, ChevronRight, Save } from "lucide-react";
+import { Play, Pause, RotateCcw, Plus, CheckCircle2, Circle, Flame, Trash2, ChevronLeft, ChevronRight, Save, Download } from "lucide-react";
 import { useBioTrack } from "@/lib/store";
 import { buildHabitTogglePatch } from "@/lib/progress";
 import { sendBrowserNotification } from "@/lib/notifications";
+import { exportCalendarIcs } from "@/lib/ics";
 import { ScheduleAndExams } from "@/components/planner/ScheduleAndExams";
 import { formatDate, todayIso } from "@/lib/utils";
 import { Field, PageHeader, SectionCard, StatTile, StatusPill } from "@/components/common/ui";
@@ -141,6 +142,18 @@ export function PlannerPage() {
         eyebrow="Module K · Execution Rhythm"
         title="Calendar & Productivity"
         description="Monthly event calendar aggregated across all modules, live Pomodoro & Deep Work timer, study session logger, and habit streaks."
+        actions={
+          <button
+            type="button"
+            className="btn-secondary text-xs"
+            onClick={() => {
+              const count = exportCalendarIcs(data);
+              notify(count ? `Exported ${count} dated event${count === 1 ? "" : "s"} to biotrack-calendar.ics` : "Exported empty .ics (add dates to exams/deadlines first).");
+            }}
+          >
+            <Download className="h-4 w-4" /> Export .ics
+          </button>
+        }
       />
 
       <div className="bt-stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

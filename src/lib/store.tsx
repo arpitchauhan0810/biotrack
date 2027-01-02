@@ -94,6 +94,8 @@ const VALID_ROUTES: RouteId[] = [
   "projects",
   "research",
   "papers",
+  "discover",
+  "tools",
   "study-abroad",
   "scholarships",
   "ielts",

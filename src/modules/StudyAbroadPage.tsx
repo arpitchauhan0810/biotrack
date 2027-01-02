@@ -5,6 +5,7 @@ import type { University, UniversityStatus } from "@/types/biotrack";
 import { exportCsv, formatDate, safeUrl } from "@/lib/utils";
 import { Field, PageHeader, SectionCard, StatTile, StatusPill } from "@/components/common/ui";
 import { ConfirmDelete, Modal } from "@/components/common/Modal";
+import { EctsGapPanel } from "@/components/study-abroad/EctsGapPanel";
 
 const EMPTY_UNI = {
   name: "",
@@ -103,6 +104,8 @@ export function StudyAbroadPage() {
         <StatTile label="Needs Verification" value={data.University.filter((u) => !u.verified).length} hint="Check 3-yr bachelor's & ECTS rules" />
         <StatTile label="Submitted / Admitted" value={data.University.filter((u) => ["submitted", "interview", "admitted"].includes(u.status)).length} hint="Active applications" />
       </div>
+
+      <EctsGapPanel />
 
       <SectionCard>
         <div className="flex flex-wrap gap-3">

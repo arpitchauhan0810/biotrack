@@ -1,4 +1,4 @@
-const CACHE_NAME = "biotrack-shell-v8";
+const CACHE_NAME = "biotrack-shell-v9";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 async function cacheAsset(cache, rawUrl) {
@@ -76,9 +76,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML/navigation so new deployments are always picked up immediately.
-  const isNavigation = request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/";
-  if (isNavigation) {
+  // Network-first for HTML/navigation and the living opportunities catalog so fresh cycles load immediately.
+  const isNetworkFirst =
+    request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname === "/" ||
+    url.pathname.endsWith("/data/catalog.json");
+  if (isNetworkFirst) {
     event.respondWith(
       fetch(request)
         .then((response) => {

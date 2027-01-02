@@ -23,6 +23,8 @@ const SkillsPage = lazy(() => import("@/modules/SkillsPage").then((m) => ({ defa
 const ProjectsPage = lazy(() => import("@/modules/ProjectsPage").then((m) => ({ default: m.ProjectsPage })));
 const ResearchPage = lazy(() => import("@/modules/ResearchPage").then((m) => ({ default: m.ResearchPage })));
 const PapersPage = lazy(() => import("@/modules/PapersPage").then((m) => ({ default: m.PapersPage })));
+const DiscoverPage = lazy(() => import("@/modules/DiscoverPage").then((m) => ({ default: m.DiscoverPage })));
+const BioToolsPage = lazy(() => import("@/modules/BioToolsPage").then((m) => ({ default: m.BioToolsPage })));
 const StudyAbroadPage = lazy(() => import("@/modules/StudyAbroadPage").then((m) => ({ default: m.StudyAbroadPage })));
 const ScholarshipsPage = lazy(() => import("@/modules/ScholarshipsPage").then((m) => ({ default: m.ScholarshipsPage })));
 const IeltsPage = lazy(() => import("@/modules/IeltsPage").then((m) => ({ default: m.IeltsPage })));
@@ -135,6 +137,12 @@ function RouterView() {
       break;
     case "papers":
       page = <PapersPage />;
+      break;
+    case "discover":
+      page = <DiscoverPage />;
+      break;
+    case "tools":
+      page = <BioToolsPage />;
       break;
     case "study-abroad":
       page = <StudyAbroadPage />;

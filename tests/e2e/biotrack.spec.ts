@@ -326,7 +326,7 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
 
     const allRoutes = [
       "dashboard", "academics", "roadmap", "skills", "planner",
-      "projects", "research", "papers", "final-year",
+      "projects", "discover", "tools", "research", "papers", "final-year",
       "study-abroad", "scholarships", "ielts", "documents", "settings",
     ];
     for (const r of allRoutes) {
@@ -348,5 +348,25 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
       expect(metrics.mainSW, `mainSW on ${r}`).toBeLessThanOrEqual(metrics.mainCW + 1);
       expect(metrics.headerW, `headerW on ${r}`).toBe(metrics.vw);
     }
+  });
+
+  test("Phase 1: Living Catalog loads, Bio Lab Tools analyzes FASTA/qPCR, ECTS panel renders, ICS button works", async ({ page }) => {
+    await page.goto("/#/discover");
+    await skipOnboarding(page);
+    await page.goto("/#/discover");
+    await expect(page.getByRole("heading", { name: "Discover & Opportunities" })).toBeVisible();
+    await expect(page.getByText("Amgen Scholars Europe Program")).toBeVisible();
+
+    await page.goto("/#/tools");
+    await expect(page.getByRole("heading", { name: "Bio Lab Tools" })).toBeVisible();
+    await expect(page.getByText("GC Content")).toBeVisible();
+    await page.getByRole("button", { name: /qPCR/i }).click();
+    await expect(page.getByText("Fold Change (2⁻ΔΔCt)")).toBeVisible();
+
+    await page.goto("/#/study-abroad");
+    await expect(page.getByText("3-Year B.Sc. → European ECTS & Prerequisite Gap Mapper")).toBeVisible();
+
+    await page.goto("/#/planner");
+    await expect(page.getByRole("button", { name: /Export \.ics/i })).toBeVisible();
   });
 });
