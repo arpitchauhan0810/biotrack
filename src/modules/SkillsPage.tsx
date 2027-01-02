@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HorizontalMeterList } from "@/components/common/Charts";
-import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, RotateCcw } from "lucide-react";
 import { useBioTrack } from "@/lib/store";
 import { VERIFICATION_OPTIONS } from "@/lib/progress";
 import type { Course, CourseStatus, Skill, SkillLevel, SkillStatus, VerificationStatus } from "@/types/biotrack";
@@ -37,8 +37,44 @@ const EMPTY_COURSE = {
   notes: "",
 };
 
+const VERIFIED_COURSE_URLS: Record<string, string> = {
+  "python — codewithharry course": "https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg",
+  "python for genomic data science": "https://www.coursera.org/learn/python-genomics",
+  "bioinformatics specialization": "https://www.coursera.org/specializations/bioinformatics",
+  "r for data science (playlist)": "https://www.youtube.com/watch?v=_V8eKsto3Ug",
+  "mit 7.91j foundations of computational biology": "https://ocw.mit.edu/courses/7-91j-foundations-of-computational-and-systems-biology-spring-2014/",
+};
+
+const GENERIC_ROOT_URLS = new Set([
+  "https://www.youtube.com",
+  "https://www.youtube.com/",
+  "https://www.coursera.org",
+  "https://www.coursera.org/",
+  "https://ocw.mit.edu",
+  "https://ocw.mit.edu/",
+]);
+
 export function SkillsPage() {
   const { data, addRecord, updateRecord, deleteRecord, notify } = useBioTrack();
+  const upgradedUrlsRef = useRef(false);
+
+  // Auto-upgrade legacy empty or root homepage course URLs to verified direct links
+  useEffect(() => {
+    if (upgradedUrlsRef.current || !data.Course.length) return;
+    upgradedUrlsRef.current = true;
+    for (const c of data.Course) {
+      const target = VERIFIED_COURSE_URLS[c.title.trim().toLowerCase()];
+      const current = (c.url || "").trim();
+      if (target && (!current || GENERIC_ROOT_URLS.has(current))) {
+        void updateRecord("Course", c.id, { url: target });
+      }
+    }
+  }, [data.Course, updateRecord]);
+
+  const unstartedWithProgress = useMemo(
+    () => data.Skill.filter((s) => (Number(s.hours) || 0) === 0 && (Number(s.progress) || 0) > 0),
+    [data.Skill],
+  );
   const [catFilter, setCatFilter] = useState("all");
   const [skillModal, setSkillModal] = useState(false);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
@@ -142,7 +178,26 @@ export function SkillsPage() {
         <StatTile label="Verified Items" value={data.Skill.filter((s) => s.verification === "verified").length + data.Course.filter((c) => c.verification === "verified").length} hint="Backed by certificates/proof" />
       </div>
 
-      <SectionCard title="Skill Progress Overview" description="Self-reported completion percentage across your technical stack">
+      <SectionCard
+        title="Skill Progress Overview"
+        description="Self-reported completion percentage across your technical stack"
+        actions={
+          unstartedWithProgress.length > 0 ? (
+            <button
+              type="button"
+              className="btn-secondary min-h-[36px] text-xs"
+              onClick={async () => {
+                for (const s of unstartedWithProgress) {
+                  await updateRecord("Skill", s.id, { progress: 0, status: "not_started", level: "beginner" });
+                }
+                notify(`Reset ${unstartedWithProgress.length} unstarted skill${unstartedWithProgress.length === 1 ? "" : "s"} to 0%.`);
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Reset {unstartedWithProgress.length} unstarted (0h) to 0%
+            </button>
+          ) : undefined
+        }
+      >
         <HorizontalMeterList
           items={data.Skill.map((s) => ({
             label: s.name,

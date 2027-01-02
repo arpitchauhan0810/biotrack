@@ -40,7 +40,7 @@ const TOPIC_SUGGESTIONS = [
 ];
 
 export function DiscoverPage() {
-  const { data, addRecord, getSetting, notify } = useBioTrack();
+  const { data, addRecord, deleteRecord, getSetting, notify } = useBioTrack();
   const [tab, setTab] = useState<"catalog" | "labs">("catalog");
 
   // --- Living Opportunities Catalog State ---
@@ -109,23 +109,28 @@ export function DiscoverPage() {
     });
   }, [catalog, kindFilter, regionFilter, catalogSearch]);
 
-  const isTracked = (item: CatalogItem): boolean => {
+  const findTrackedRecord = (item: CatalogItem): { entity: "Internship" | "University" | "Scholarship"; id: string } | null => {
     const titleLc = item.title.toLowerCase();
     const orgLc = item.organization.toLowerCase();
     if (item.kind === "internship") {
-      return data.Internship.some((i) => i.title.toLowerCase() === titleLc);
+      const match = data.Internship.find((i) => i.title.toLowerCase() === titleLc);
+      return match ? { entity: "Internship", id: match.id } : null;
     }
     if (item.kind === "program") {
-      return data.University.some(
+      const match = data.University.find(
         (u) => u.name.toLowerCase() === orgLc && u.programme.toLowerCase() === titleLc,
       );
+      return match ? { entity: "University", id: match.id } : null;
     }
-    return data.Scholarship.some((s) => s.name.toLowerCase() === titleLc);
+    const match = data.Scholarship.find((s) => s.name.toLowerCase() === titleLc);
+    return match ? { entity: "Scholarship", id: match.id } : null;
   };
 
-  const trackCatalogItem = async (item: CatalogItem) => {
-    if (isTracked(item)) {
-      notify("Already tracked in your ledger.", "info");
+  const toggleTrackCatalogItem = async (item: CatalogItem) => {
+    const existing = findTrackedRecord(item);
+    if (existing) {
+      await deleteRecord(existing.entity, existing.id);
+      notify(`Untracked: ${item.title}`, "info");
       return;
     }
     if (item.kind === "internship") {
@@ -352,7 +357,7 @@ export function DiscoverPage() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {filteredCatalog.map((item) => {
-                const tracked = isTracked(item);
+                const tracked = Boolean(findTrackedRecord(item));
                 const link = safeUrl(item.officialUrl);
                 return (
                   <article key={item.id} className="panel bt-tile-lift flex min-w-0 flex-col justify-between gap-3 p-5">
@@ -397,10 +402,11 @@ export function DiscoverPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => void trackCatalogItem(item)}
+                          onClick={() => void toggleTrackCatalogItem(item)}
+                          title={tracked ? "Click to untrack and remove from your ledger" : "Add to your ledger"}
                           className={tracked ? "btn-secondary min-h-[38px] text-xs" : "btn-primary min-h-[38px] text-xs"}
                         >
-                          {tracked ? <><CheckCircle2 className="h-3.5 w-3.5 text-primary" /> Tracked</> : <><BookmarkPlus className="h-3.5 w-3.5" /> Track in Ledger</>}
+                          {tracked ? <><CheckCircle2 className="h-3.5 w-3.5 text-primary" /> Tracked · Untrack</> : <><BookmarkPlus className="h-3.5 w-3.5" /> Track in Ledger</>}
                         </button>
                         {link && (
                           <a href={link} target="_blank" rel="noreferrer" className="btn-ghost min-h-[38px] text-xs">

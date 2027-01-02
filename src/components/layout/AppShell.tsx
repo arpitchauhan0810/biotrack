@@ -431,7 +431,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Solid Toast Stack — zero backdrop-blur */}
-      <div className="no-print pointer-events-none fixed bottom-20 right-3 z-[60] flex max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-4 md:right-4 md:max-w-sm">
+      <div className="no-print pointer-events-none fixed bottom-20 right-3 z-[110] flex max-w-[calc(100vw-24px)] flex-col gap-2 md:bottom-4 md:right-4 md:max-w-sm">
         {toasts.map((t) => (
           <div
             key={t.id}

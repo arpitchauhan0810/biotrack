@@ -358,6 +358,25 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
     await expect(page.getByRole("heading", { name: "Discover & Opportunities" })).toBeVisible();
     await expect(page.getByText("Amgen Scholars Europe Program")).toBeVisible();
 
+    // Track and untrack an internship right from the same catalog card
+    const emblCard = page.locator("article").filter({ hasText: "EMBL Undergraduate / Summer Opportunities" });
+    await emblCard.getByRole("button", { name: "Track in Ledger" }).click();
+    await expect(emblCard.getByRole("button", { name: /Tracked · Untrack/i })).toBeVisible();
+    await emblCard.getByRole("button", { name: /Tracked · Untrack/i }).click();
+    await expect(emblCard.getByRole("button", { name: "Track in Ledger" })).toBeVisible();
+
+    // Verify Add Subject modal portals cleanly above sticky header & mobile bottom nav
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/#/academics");
+    await page.getByRole("button", { name: /Add subject/i }).click();
+    const dlg = page.getByRole("dialog", { name: "Add Subject" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByLabel(/Subject name/i)).toBeInViewport();
+    const zIndex = await dlg.evaluate((el) => getComputedStyle(el).zIndex);
+    expect(Number(zIndex)).toBeGreaterThanOrEqual(100);
+    await dlg.getByRole("button", { name: "Close dialog" }).click();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     await page.goto("/#/tools");
     await expect(page.getByRole("heading", { name: "Bio Lab Tools" })).toBeVisible();
     await expect(page.getByText("GC Content")).toBeVisible();

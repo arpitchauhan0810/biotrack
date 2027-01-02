@@ -280,13 +280,13 @@ export function generatePersonalizedWorkspace(input: OnboardingProfileInput): Bi
     ]);
   }
 
+  const normalizeSkill = (val: string) => val.trim().toLowerCase().replace(/\s+/g, " ");
   const applyKnownSkills = (list: Skill[]): Skill[] => {
-    const knownSet = new Set((input.knownSkills || []).map((k) => k.trim().toLowerCase()));
+    const knownSet = new Set((input.knownSkills || []).map(normalizeSkill).filter(Boolean));
     if (!knownSet.size) return list;
     return list.map((s) => {
-      const nameLc = s.name.toLowerCase();
-      const matched = Array.from(knownSet).some((k) => nameLc.includes(k) || k.includes(nameLc));
-      if (!matched) return s;
+      // Strict exact match so short skill names like "R" never falsely match unrelated skills.
+      if (!knownSet.has(normalizeSkill(s.name))) return s;
       return { ...s, status: "in_progress" as const, progress: Math.max(s.progress, 50), level: "intermediate" as const };
     });
   };

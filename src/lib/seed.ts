@@ -284,11 +284,11 @@ const SEED_SKILLS_RAW = [
 ];
 
 const SEED_COURSES_RAW = [
-  { title: "Python — CodeWithHarry course", provider: "YouTube", url: null, skill: "Python", status: "in_progress" as const, progress: 0, hours: 0, notes: "Chapters 1–3 completed." },
-  { title: "Python for Genomic Data Science", provider: "Coursera", url: "https://www.coursera.org", skill: "Python", status: "planned" as const, progress: 0, hours: 0, notes: null },
-  { title: "Bioinformatics Specialization", provider: "Coursera", url: "https://www.coursera.org", skill: "Bioinformatics", status: "planned" as const, progress: 0, hours: 0, notes: null },
-  { title: "R for Data Science (playlist)", provider: "YouTube", url: "https://www.youtube.com", skill: "R", status: "planned" as const, progress: 0, hours: 0, notes: null },
-  { title: "MIT 7.91J Foundations of Computational Biology", provider: "MIT OpenCourseWare", url: "https://ocw.mit.edu", skill: "Computational", status: "planned" as const, progress: 0, hours: 0, notes: null },
+  { title: "Python — CodeWithHarry course", provider: "YouTube", url: "https://www.youtube.com/playlist?list=PLu0W_9lII9agwh1XjRt242xIpHhPT2llg", skill: "Python", status: "in_progress" as const, progress: 0, hours: 0, notes: "Chapters 1–3 completed." },
+  { title: "Python for Genomic Data Science", provider: "Coursera", url: "https://www.coursera.org/learn/python-genomics", skill: "Python", status: "planned" as const, progress: 0, hours: 0, notes: null },
+  { title: "Bioinformatics Specialization", provider: "Coursera", url: "https://www.coursera.org/specializations/bioinformatics", skill: "Bioinformatics", status: "planned" as const, progress: 0, hours: 0, notes: null },
+  { title: "R for Data Science (playlist)", provider: "YouTube", url: "https://www.youtube.com/watch?v=_V8eKsto3Ug", skill: "R", status: "planned" as const, progress: 0, hours: 0, notes: null },
+  { title: "MIT 7.91J Foundations of Computational Biology", provider: "MIT OpenCourseWare", url: "https://ocw.mit.edu/courses/7-91j-foundations-of-computational-and-systems-biology-spring-2014/", skill: "Computational", status: "planned" as const, progress: 0, hours: 0, notes: null },
 ];
 
 const SEED_INTERNSHIPS_RAW = [
@@ -309,25 +309,25 @@ const SEED_INTERNSHIPS_RAW = [
 ];
 
 const SEED_UNIVERSITIES_RAW = [
-  { name: "Saarland University", country: "Germany", programme: "M.Sc. Bioinformatics", url: "https://www.uni-saarland.de", language: "English", duration: "2 years" },
-  { name: "Freie Universität Berlin", country: "Germany", programme: "M.Sc. Bioinformatics", url: "https://www.fu-berlin.de", language: "English", duration: "2 years" },
-  { name: "Uppsala University", country: "Sweden", programme: "M.Sc. Bioinformatics", url: "https://www.uu.se", language: "English", duration: "2 years" },
-  { name: "Lund University", country: "Sweden", programme: "M.Sc. Bioinformatics", url: "https://www.lunduniversity.lu.se", language: "English", duration: "2 years" },
-  { name: "University of Helsinki", country: "Finland", programme: "M.Sc. Bioinformatics", url: "https://www.helsinki.fi", language: "English", duration: "2 years" },
-  { name: "University of Turku", country: "Finland", programme: "M.Sc. Bioinformatics", url: "https://www.utu.fi", language: "English", duration: "2 years" },
-  { name: "KU Leuven", country: "Belgium", programme: "M.Sc. Bioinformatics", url: "https://www.kuleuven.be", language: "English", duration: "2 years" },
-  { name: "University of Bologna", country: "Italy", programme: "M.Sc. Bioinformatics", url: "https://www.unibo.it", language: "English", duration: "2 years" },
-  { name: "University of Groningen", country: "Netherlands", programme: "M.Sc. Bioinformatics", url: "https://www.rug.nl", language: "English", duration: "2 years" },
+  { name: "Saarland University", country: "Germany", programme: "M.Sc. Bioinformatics", url: "https://www.uni-saarland.de/en/study/programmes/master/bioinformatics.html", language: "English", duration: "2 years" },
+  { name: "Freie Universität Berlin", country: "Germany", programme: "M.Sc. Bioinformatics", url: "https://www.fu-berlin.de/en/studium/studienangebot/master/bioinformatik/index.html", language: "English", duration: "2 years" },
+  { name: "Uppsala University", country: "Sweden", programme: "M.Sc. Bioinformatics", url: "https://www.uu.se/en/study/programme/masters-programme-bioinformatics", language: "English", duration: "2 years" },
+  { name: "Lund University", country: "Sweden", programme: "M.Sc. Bioinformatics", url: "https://www.lunduniversity.lu.se/lubas/i-uoh-lu-NABIF", language: "English", duration: "2 years" },
+  { name: "University of Helsinki", country: "Finland", programme: "M.Sc. Bioinformatics", url: "https://www.helsinki.fi/en/degree-programmes", language: "English", duration: "2 years" },
+  { name: "University of Turku", country: "Finland", programme: "M.Sc. Bioinformatics", url: "https://www.utu.fi/en/study-at-utu/masters-degree-programmes", language: "English", duration: "2 years" },
+  { name: "KU Leuven", country: "Belgium", programme: "M.Sc. Bioinformatics", url: "https://www.kuleuven.be/programmes/master-bioinformatics", language: "English", duration: "2 years" },
+  { name: "University of Bologna", country: "Italy", programme: "M.Sc. Bioinformatics", url: "https://corsi.unibo.it/2cycle/Bioinformatics", language: "English", duration: "2 years" },
+  { name: "University of Groningen", country: "Netherlands", programme: "M.Sc. Bioinformatics", url: "https://www.rug.nl/masters/", language: "English", duration: "2 years" },
 ];
 
 const SEED_SCHOLARSHIPS_RAW = [
   { name: "Erasmus Mundus Joint Master Scholarship", provider: "European Commission", country: "European Union", funding_type: "fully_funded" as const, url: "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en", eligibility: "Verify against the specific joint master catalogue entry.", nationality: "Non-EU and EU applicants (verify per consortium)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
-  { name: "DAAD Study Scholarships — Master", provider: "DAAD", country: "Germany", funding_type: "partial" as const, url: "https://www.daad.de/en/", eligibility: "Verify on the DAAD scholarship database for your subject and country.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
+  { name: "DAAD Study Scholarships — Master", provider: "DAAD", country: "Germany", funding_type: "partial" as const, url: "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/", eligibility: "Verify on the DAAD scholarship database for your subject and country.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
   { name: "Swedish Institute Scholarships for Global Professionals", provider: "Swedish Institute", country: "Sweden", funding_type: "fully_funded" as const, url: "https://si.se/en/apply/scholarships/", eligibility: "Verify eligibility list and work-experience requirements on the official page.", nationality: "Selected countries (verify)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
-  { name: "Italian regional / DSU scholarship", provider: "Regional authorities (e.g. ERSU, DSU Toscana)", country: "Italy", funding_type: "partial" as const, url: "https://www.unibo.it/en", eligibility: "Based on income and merit — verify rules for the region of the university.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
-  { name: "Finnish university tuition-fee scholarship", provider: "University-specific", country: "Finland", funding_type: "tuition_only" as const, url: "https://www.studyinfinland.fi", eligibility: "Mostly awarded with admission — verify each university's scheme.", nationality: "Non-EU/EEA (verify)", tuition_coverage: "Verify", travel_funding: "Not included", status: "researching" as const },
-  { name: "Holland Scholarship", provider: "Dutch universities", country: "Netherlands", funding_type: "partial" as const, url: "https://www.studyinnl.org", eligibility: "Verify participating institutions and one-time grant amount.", nationality: "Non-EEA (verify)", tuition_coverage: "Partial", travel_funding: "Not included", status: "researching" as const },
-  { name: "Science@Leuven Scholarship", provider: "KU Leuven", country: "Belgium", funding_type: "partial" as const, url: "https://www.kuleuven.be", eligibility: "Verify faculty-specific conditions and deadlines.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Not included", status: "researching" as const },
+  { name: "Italian regional / DSU scholarship", provider: "Regional authorities (e.g. ERSU, DSU Toscana)", country: "Italy", funding_type: "partial" as const, url: "https://www.er-go.it/", eligibility: "Based on income and merit — verify rules for the region of the university.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Verify", status: "researching" as const },
+  { name: "Finnish university tuition-fee scholarship", provider: "University-specific", country: "Finland", funding_type: "tuition_only" as const, url: "https://www.studyinfinland.fi/funding-your-studies", eligibility: "Mostly awarded with admission — verify each university's scheme.", nationality: "Non-EU/EEA (verify)", tuition_coverage: "Verify", travel_funding: "Not included", status: "researching" as const },
+  { name: "Holland Scholarship", provider: "Dutch universities", country: "Netherlands", funding_type: "partial" as const, url: "https://www.studyinnl.org/finances/nl-scholarship", eligibility: "Verify participating institutions and one-time grant amount.", nationality: "Non-EEA (verify)", tuition_coverage: "Partial", travel_funding: "Not included", status: "researching" as const },
+  { name: "Science@Leuven Scholarship", provider: "KU Leuven", country: "Belgium", funding_type: "partial" as const, url: "https://wet.kuleuven.be/english/scienceatleuven", eligibility: "Verify faculty-specific conditions and deadlines.", nationality: "International (verify)", tuition_coverage: "Verify", travel_funding: "Not included", status: "researching" as const },
 ];
 
 const SEED_PAPERS_RAW = [

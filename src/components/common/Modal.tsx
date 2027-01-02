@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { X, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { STATE_LEGEND } from "@/lib/progress";
@@ -19,20 +20,31 @@ export function Modal({
   maxWidth?: string;
   children: React.ReactNode;
 }) {
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  // Render via portal on document.body so modals ALWAYS sit above sticky headers,
+  // mobile bottom navigation, and `<main>` transform/z-index stacking contexts.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-2 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -40,24 +52,27 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={cn("panel-modal bt-enter flex max-h-[90vh] w-full flex-col overflow-hidden shadow-2xl", maxWidth)}>
-        <div className="flex items-start justify-between gap-4 border-b border-border/80 px-5 py-4">
-          <div>
+      <div className={cn("panel-modal bt-enter flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-hidden shadow-2xl sm:max-h-[calc(100dvh-2rem)]", maxWidth)}>
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border/80 px-5 py-3.5 sm:py-4">
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-foreground">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="btn-icon"
+            className="btn-icon shrink-0"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

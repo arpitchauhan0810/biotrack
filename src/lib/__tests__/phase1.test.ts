@@ -11,6 +11,8 @@ import {
 import { autoClassifySubject, buildEctsGapReport } from "@/lib/ects";
 import { buildIcsCalendar } from "@/lib/ics";
 import { parseCatalogPayload } from "@/lib/catalog";
+import { generatePersonalizedWorkspace } from "@/lib/templates";
+import { buildSeedData } from "@/lib/seed";
 
 describe("bioTools (offline bioinformatics & wet-lab suite)", () => {
   it("parses FASTA headers, GC%, reverse complement, and RNA accurately", () => {
@@ -83,5 +85,42 @@ describe("living catalog schema", () => {
     expect(parsed.items.some((i) => i.kind === "program")).toBe(true);
     expect(parsed.items.some((i) => i.kind === "scholarship")).toBe(true);
     expect(parsed.items.every((i) => i.officialUrl.startsWith("https://"))).toBe(true);
+  });
+});
+
+describe("regression guards (exact skill match & deep course URLs)", () => {
+  it("boosts ONLY exact matched knownSkills (picking R must not match RNA-seq or Machine learning)", () => {
+    const ws = generatePersonalizedWorkspace({
+      displayName: "Test",
+      track: "biotech",
+      degree: "B.Sc. Biotech",
+      university: "",
+      location: "",
+      startYear: 2026,
+      graduationYear: 2029,
+      currentSemester: 1,
+      totalSemesters: 6,
+      primaryGoal: "M.Sc. Bioinformatics",
+      cgpaTarget: "9.0",
+      scaleKey: "indian_10",
+      englishTestLabel: "IELTS",
+      englishTarget: "7.5",
+      enabledModules: { projects: true, research: true, papers: true, finalYear: true, studyAbroad: true, scholarships: true, ielts: true },
+      knownSkills: ["R"],
+    });
+    expect(ws.Skill.find((s) => s.name === "R")?.progress).toBe(50);
+    expect(ws.Skill.find((s) => s.name === "Transcriptomics / RNA-seq")?.progress).toBe(0);
+    expect(ws.Skill.find((s) => s.name === "Machine learning")?.progress).toBe(0);
+    expect(ws.Skill.find((s) => s.name === "Structural bioinformatics")?.progress).toBe(0);
+    expect(ws.Skill.find((s) => s.name === "Scientific writing")?.progress).toBe(0);
+  });
+
+  it("uses exact deep course URLs instead of generic root homepages", () => {
+    const seed = buildSeedData();
+    const generic = new Set(["https://www.youtube.com", "https://www.coursera.org", "https://ocw.mit.edu"]);
+    for (const c of seed.Course) {
+      expect(c.url).toBeTruthy();
+      expect(generic.has(c.url!)).toBe(false);
+    }
   });
 });
