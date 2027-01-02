@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const dueReminders = useMemo(() => collectDueReminders(data, 3), [data]);
   const notificationsEnabled = getSetting("notifications_enabled", "false") === "true";
-  const isLightTheme = getSetting("theme_mode", "dark") === "light";
+  const isLightTheme = getSetting("theme_mode", "light") !== "dark";
   const toggleTheme = () => {
     void setSetting("theme_mode", isLightTheme ? "dark" : "light");
   };

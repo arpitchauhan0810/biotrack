@@ -81,11 +81,12 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
     await expect(page.getByText("14 skills tracked")).toBeVisible();
     await expect(page.getByRole("img", { name: /Study activity heatmap/i })).toBeVisible();
 
-    // Toggle Paper / Editorial Light mode cleanly
-    await page.getByRole("button", { name: /Switch to paper light theme/i }).click();
+    // Default theme is Light; toggle to Archival Dark and back cleanly
     await expect(page.locator("html")).toHaveClass(/light/);
     await page.getByRole("button", { name: /Switch to archival dark theme/i }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByRole("button", { name: /Switch to paper light theme/i }).click();
+    await expect(page.locator("html")).toHaveClass(/light/);
 
     const chartCount = await page.locator('[data-chart="true"]').count();
     expect(chartCount).toBeGreaterThanOrEqual(3);

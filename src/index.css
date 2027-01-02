@@ -6,6 +6,7 @@
   /* Default: Crisp warm-slate archival dark theme (Linear / research portal aesthetic) */
   :root,
   html.dark {
+    color-scheme: dark;
     --canvas: #080c12;
     --surface: rgba(15, 22, 34, 0.72);
     --surface-solid: #0f1622;
@@ -149,7 +150,7 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    color-scheme: dark;
+    color-scheme: light;
     background-color: var(--canvas);
     overflow-x: clip;
   }

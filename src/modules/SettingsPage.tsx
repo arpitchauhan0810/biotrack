@@ -400,14 +400,14 @@ export function SettingsPage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className={getSetting("theme_mode", "dark") !== "light" ? "btn-primary text-xs" : "btn-secondary text-xs"}
+            className={getSetting("theme_mode", "light") === "dark" ? "btn-primary text-xs" : "btn-secondary text-xs"}
             onClick={() => void setSetting("theme_mode", "dark")}
           >
             Archival Dark
           </button>
           <button
             type="button"
-            className={getSetting("theme_mode", "dark") === "light" ? "btn-primary text-xs" : "btn-secondary text-xs"}
+            className={getSetting("theme_mode", "light") !== "dark" ? "btn-primary text-xs" : "btn-secondary text-xs"}
             onClick={() => void setSetting("theme_mode", "light")}
           >
             Paper Light

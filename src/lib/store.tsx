@@ -334,7 +334,7 @@ export function BioTrackProvider({ children }: { children: React.ReactNode }) {
     return parseEnabledModules(raw);
   }, [data.AppSetting]);
 
-  const themeMode = data.AppSetting.find((s) => s.key === "theme_mode")?.value === "light" ? "light" : "dark";
+  const themeMode = data.AppSetting.find((s) => s.key === "theme_mode")?.value === "dark" ? "dark" : "light";
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -342,7 +342,7 @@ export function BioTrackProvider({ children }: { children: React.ReactNode }) {
     root.classList.toggle("light", themeMode === "light");
     root.classList.toggle("dark", themeMode === "dark");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", themeMode === "light" ? "#f6f4ef" : "#0b0f14");
+    if (meta) meta.setAttribute("content", themeMode === "light" ? "#f2f4f8" : "#080c12");
   }, [themeMode]);
 
   const setEnabledModules = useCallback(
