@@ -68,8 +68,10 @@ export async function pushAllToSupabase(data: BioTrackData): Promise<{ syncedTab
   for (const entity of ENTITY_NAMES) {
     const records = data[entity];
     if (!records.length) continue;
+    // Namespace the Postgres primary key with userId so deterministic preset IDs
+    // (e.g. set_degree, rm_1, prj_1) never collide across different users.
     const payload = records.map((rec) => ({
-      id: rec.id,
+      id: `${userId}::${rec.id}`,
       user_id: userId,
       data: rec,
       updated_at: rec.updated_at,

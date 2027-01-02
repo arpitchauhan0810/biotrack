@@ -123,6 +123,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (sb) {
       await sb.auth.signOut();
     }
+    try {
+      localStorage.removeItem("biotrack_last_user_id");
+    } catch {
+      /* ignore */
+    }
     setSession(null);
     exitGuestMode();
   }, [exitGuestMode]);

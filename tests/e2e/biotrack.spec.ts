@@ -373,9 +373,9 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
   test("Adaptive 3-step questionnaire customizes focus timer, skills & country filter", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Set up your personal tracker" })).toBeVisible();
-    await page.getByRole("button", { name: /Personalize more/i }).click();
+    await page.getByRole("button", { name: /Next: Goals & Countries/i }).click();
     await page.getByLabel(/Your name/i).fill("Aarav");
-    await page.getByRole("button", { name: /Skills & Rhythm/i }).click();
+    await page.getByRole("button", { name: /Next: Skills & Rhythm/i }).click();
     await page.getByRole("button", { name: /^Python$/i }).click();
     await page.getByRole("button", { name: "50m", exact: true }).click();
     await page.getByRole("button", { name: "Create My Tracker" }).click();

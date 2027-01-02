@@ -3,6 +3,9 @@ import { Loader2, Share2, X } from "lucide-react";
 import { BioTrackProvider, useBioTrack } from "@/lib/store";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { hasRemoteBioTrackData, pullAllFromSupabase, pushAllToSupabase } from "@/lib/supabase";
+import { replaceAllData } from "@/lib/db";
+import { buildSeedData, createEmptyData } from "@/lib/seed";
+import { nowIso } from "@/lib/utils";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthGate } from "@/components/auth/AuthGate";
@@ -47,41 +50,83 @@ function PageLoader() {
 
 function CloudSyncBridge() {
   const { user } = useAuth();
-  const { data, loading, lastSavedAt, restoreBackup, notify } = useBioTrack();
-  const pulledForUserRef = useRef<string | null>(null);
+  const { data, loading, lastSavedAt, onboardingCompleted, restoreBackup, refreshFromDb, notify } = useBioTrack();
+  const checkedUserRef = useRef<string | null>(null);
+  const readyToPushUserRef = useRef<string | null>(null);
   const pushTimerRef = useRef<number | null>(null);
 
-  // Pull remote state once when a real Supabase user logs in
+  // Per-user isolation & pull/onboarding gate when a real Supabase user signs in
   useEffect(() => {
-    if (!user || loading || pulledForUserRef.current === user.id) return;
-    pulledForUserRef.current = user.id;
+    if (!user || loading || checkedUserRef.current === user.id) return;
+    checkedUserRef.current = user.id;
+
     void (async () => {
+      const lastUserId = (() => {
+        try {
+          return localStorage.getItem("biotrack_last_user_id");
+        } catch {
+          return null;
+        }
+      })();
+      const switchedAccount = lastUserId !== user.id;
+
       try {
         const hasRemote = await hasRemoteBioTrackData();
         if (hasRemote) {
           const remote = await pullAllFromSupabase();
-          await restoreBackup({ ...data, ...remote }, "merge");
-          notify("Synced your account data from cloud.");
+          const mergedRemote = { ...createEmptyData(), ...remote };
+          await restoreBackup(mergedRemote, switchedAccount ? "replace" : "merge");
+          if (switchedAccount) notify("Synced your account data from cloud.");
+        } else if (switchedAccount || onboardingCompleted) {
+          // Brand-new Supabase account on a device that had previous local/sample data:
+          // reset cleanly so they ALWAYS get the 3-step personalization questionnaire!
+          const fresh = buildSeedData();
+          const fullName =
+            typeof user.user_metadata?.full_name === "string"
+              ? user.user_metadata.full_name.trim()
+              : "";
+          const ts = nowIso();
+          const nextSettings = fresh.AppSetting.map((s) => {
+            if (s.key === "onboarding_completed") return { ...s, value: "false", updated_at: ts };
+            if (s.key === "display_name" && fullName) return { ...s, value: fullName, updated_at: ts };
+            return s;
+          });
+          if (fullName && !nextSettings.some((s) => s.key === "display_name")) {
+            nextSettings.push({ id: "set_display_name", key: "display_name", value: fullName, created_at: ts, updated_at: ts });
+          }
+          await replaceAllData({ ...fresh, AppSetting: nextSettings }, true);
+          await refreshFromDb();
         }
-      } catch {
-        /* keep local workspace intact if offline */
+        try {
+          localStorage.setItem("biotrack_last_user_id", user.id);
+        } catch {
+          /* ignore */
+        }
+        readyToPushUserRef.current = user.id;
+      } catch (err) {
+        if (switchedAccount) {
+          notify(err instanceof Error ? err.message : "Could not reach cloud — using local workspace.", "info");
+        }
+        readyToPushUserRef.current = user.id;
       }
     })();
-  }, [user, loading, data, restoreBackup, notify]);
+  }, [user, loading, onboardingCompleted, restoreBackup, refreshFromDb, notify]);
 
-  // Debounced background push on local edits when authenticated
+  // Debounced background push ONLY after initial pull/isolation check AND onboarding completes
   useEffect(() => {
-    if (!user || !lastSavedAt || loading) return;
+    if (!user || loading || !onboardingCompleted) return;
+    if (readyToPushUserRef.current !== user.id) return;
+    if (!lastSavedAt) return;
     if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
     pushTimerRef.current = window.setTimeout(() => {
-      void pushAllToSupabase(data).catch(() => {
-        /* silent background retry on next edit/online */
+      void pushAllToSupabase(data).catch((err) => {
+        console.warn("BioTrack background sync deferred:", err);
       });
-    }, 3000);
+    }, 2500);
     return () => {
       if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
     };
-  }, [user, lastSavedAt, data, loading]);
+  }, [user, lastSavedAt, data, loading, onboardingCompleted]);
 
   return null;
 }

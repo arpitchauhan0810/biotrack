@@ -15,6 +15,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { useBioTrack } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import {
   TRACK_PRESETS,
   generatePersonalizedWorkspace,
@@ -77,6 +78,7 @@ export function OnboardingWizard({
   initialPreset?: ShareablePreset | null;
 }) {
   const { refreshFromDb, notify, setRoute, setSetting } = useBioTrack();
+  const { user } = useAuth();
   const primaryPresets = PRIMARY_PRESET_IDS.map((id) => TRACK_PRESETS.find((p) => p.id === id)!);
   const matchedPreset = initialPreset
     ? TRACK_PRESETS.find((p) => p.id === initialPreset.track) || primaryPresets[0]
@@ -86,7 +88,9 @@ export function OnboardingWizard({
   const [degree, setDegree] = useState(initialPreset?.degree || matchedPreset.defaultDegree);
   const [primaryGoal, setPrimaryGoal] = useState(initialPreset?.primaryGoal || matchedPreset.defaultGoal);
   const [endDate, setEndDate] = useState(`${initialPreset?.graduationYear ?? 2029}-05-31`);
-  const [displayName, setDisplayName] = useState("");
+  const [displayName, setDisplayName] = useState(
+    () => (typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : ""),
+  );
   const [university, setUniversity] = useState("");
   const [currentSemester, setCurrentSemester] = useState(initialPreset?.currentSemester ?? 1);
   const [cgpaTarget, setCgpaTarget] = useState(initialPreset?.cgpaTarget ?? "9.0");
@@ -661,13 +665,17 @@ export function OnboardingWizard({
             {step < 3 && (
               <button
                 type="button"
-                className="btn-secondary min-h-[44px] text-xs"
+                className="btn-primary min-h-[44px] text-xs"
                 onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
               >
-                {step === 1 ? "Personalize more" : "Skills & Rhythm"} <ChevronRight className="h-4 w-4" />
+                {step === 1 ? "Next: Goals & Countries" : "Next: Skills & Rhythm"} <ChevronRight className="h-4 w-4" />
               </button>
             )}
-            <button type="submit" className="btn-primary min-h-[44px]" disabled={busy}>
+            <button
+              type="submit"
+              className={step === 3 ? "btn-primary min-h-[44px]" : "btn-secondary min-h-[44px] text-xs"}
+              disabled={busy}
+            >
               <Sparkles className="h-4 w-4" />
               {busy ? "Generating…" : "Create My Tracker"}
             </button>
