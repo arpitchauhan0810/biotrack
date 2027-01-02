@@ -122,10 +122,10 @@ export function StudyAbroadPage() {
         {filtered.map((u) => {
           const link = safeUrl(u.url);
           return (
-            <article key={u.id} className="panel p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-semibold text-foreground">{u.name}</h2>
+            <article key={u.id} className="panel min-w-0 p-5 space-y-3">
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="break-words text-base font-semibold text-foreground">{u.name}</h2>
                   <p className="text-xs text-muted-foreground">{u.programme} · {u.country} · {u.duration || "—"} · {u.language || "—"}</p>
                 </div>
                 <div className="flex shrink-0 gap-0.5">
@@ -183,8 +183,8 @@ export function StudyAbroadPage() {
                 <div className="panel-subtle p-2.5"><span className="label-mono block">IELTS Requirement</span><span className="text-muted-foreground">{u.ielts_requirement || "Verify"}</span></div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-                <p className="truncate text-muted-foreground/85">{u.notes || "—"}</p>
+              <div className="flex min-w-0 items-center justify-between gap-2 pt-1 text-xs">
+                <p className="min-w-0 flex-1 truncate text-muted-foreground/85">{u.notes || "—"}</p>
                 {link && (
                   <a href={link} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-primary hover:underline">
                     Official site <ExternalLink className="h-3 w-3" />

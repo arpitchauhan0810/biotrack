@@ -134,8 +134,8 @@ export function ScheduleAndExams() {
           </div>
         }
       >
-        <div className="space-y-4">
-          <div className="flex gap-1 overflow-x-auto pb-1">
+        <div className="min-w-0 space-y-4">
+          <div className="grid min-w-0 grid-cols-7 gap-1">
             {DAYS.map((day) => {
               const count = schedule.filter((b) => b.rotation === activeRotation && b.day === day).length;
               return (
@@ -143,14 +143,14 @@ export function ScheduleAndExams() {
                   key={day}
                   type="button"
                   onClick={() => setSelectedDay(day)}
-                  className={`min-h-[40px] shrink-0 rounded-lg border px-2.5 text-xs font-medium ${
+                  className={`flex min-h-[40px] min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 text-[11px] font-medium sm:flex-row sm:gap-1 sm:px-2 sm:text-xs ${
                     selectedDay === day
                       ? "border-primary/45 bg-accent text-foreground"
                       : "border-border bg-background text-muted-foreground"
                   }`}
                 >
-                  {day}
-                  {count > 0 && <span className="ml-1 stat-num text-[10px] text-primary">{count}</span>}
+                  <span className="truncate">{day}</span>
+                  {count > 0 && <span className="stat-num text-[9px] leading-none text-primary sm:text-[10px]">{count}</span>}
                 </button>
               );
             })}
@@ -204,11 +204,11 @@ export function ScheduleAndExams() {
                 {data.Subject.map((s) => <option key={s.id} value={s.name} />)}
               </datalist>
             </Field>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid min-w-0 grid-cols-2 gap-2">
               <Field label="Start"><input type="time" className="field-input text-xs" value={start} onChange={(e) => setStart(e.target.value)} /></Field>
               <Field label="End"><input type="time" className="field-input text-xs" value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid min-w-0 grid-cols-2 gap-2">
               <Field label="Type">
                 <select className="field-input text-xs" value={blockKind} onChange={(e) => setBlockKind(e.target.value as ScheduleBlock["kind"])}>
                   <option value="class">Class</option>

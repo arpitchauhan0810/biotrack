@@ -160,7 +160,7 @@ export function PapersPage() {
           {filtered.map((p) => {
             const url = safeUrl(p.url);
             return (
-              <article key={p.id} className="panel p-5 space-y-3">
+              <article key={p.id} className="panel min-w-0 p-5 space-y-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <h2 className="text-base font-semibold text-foreground">{p.title}</h2>

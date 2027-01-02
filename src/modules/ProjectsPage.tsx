@@ -330,7 +330,7 @@ export function ProjectsPage() {
             const done = pTasks.filter((t) => t.done).length;
             const pct = pTasks.length ? Math.round((done / pTasks.length) * 100) : 0;
             return (
-              <article key={p.id} className="panel flex flex-col justify-between gap-4 p-5 transition-colors hover:border-primary/40">
+              <article key={p.id} className="panel flex min-w-0 flex-col justify-between gap-4 p-5 transition-colors hover:border-primary/40">
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <button className="text-left" onClick={() => setSelectedProjectId(p.id)}>

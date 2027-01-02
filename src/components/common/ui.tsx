@@ -38,14 +38,14 @@ export function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("panel p-5 sm:p-6", className)}>
+    <section className={cn("panel min-w-0 p-4 sm:p-6", className)}>
       {(title || description || actions) && (
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+        <div className="mb-4 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             {title && <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>}
             {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
       {children}
@@ -71,7 +71,7 @@ export function StatTile({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="panel flex flex-col justify-between p-5">
+    <div className="panel flex min-w-0 flex-col justify-between p-4 sm:p-5">
       <div>
         <div className="flex items-start justify-between gap-2">
           <span className="label-mono">{label}</span>
@@ -258,7 +258,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={cn("block space-y-1.5", className)}>
+    <label className={cn("block min-w-0 space-y-1.5", className)}>
       <span className="block text-xs font-medium text-muted-foreground">
         {label}
         {required && <span className="ml-0.5 text-primary">*</span>}

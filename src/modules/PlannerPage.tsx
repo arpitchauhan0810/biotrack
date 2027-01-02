@@ -169,7 +169,7 @@ export function PlannerPage() {
           </div>
           <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((cell, i) => {
-              if (!cell.iso) return <div key={`blank_${i}`} className="h-14" />;
+              if (!cell.iso) return <div key={`blank_${i}`} className="h-12 sm:h-14" />;
               const evs = eventsByDate.get(cell.iso) || [];
               const isSelected = cell.iso === selectedDate;
               const isToday = cell.iso === today;
@@ -178,7 +178,7 @@ export function PlannerPage() {
                   key={cell.iso}
                   type="button"
                   onClick={() => setSelectedDate(cell.iso!)}
-                  className={`flex h-14 flex-col items-start justify-between rounded-lg border p-1.5 text-left transition-colors ${
+                  className={`flex h-12 min-w-0 flex-col items-start justify-between overflow-hidden rounded-lg border p-1 text-left transition-colors sm:h-14 sm:p-1.5 ${
                     isSelected
                       ? "border-primary bg-primary/15"
                       : isToday
@@ -188,8 +188,8 @@ export function PlannerPage() {
                 >
                   <span className={`stat-num text-xs ${isToday ? "font-semibold text-primary" : "text-foreground"}`}>{cell.day}</span>
                   {evs.length > 0 && (
-                    <span className="rounded bg-primary/20 px-1 font-mono text-[9px] text-primary">
-                      {evs.length} evt
+                    <span className="max-w-full truncate rounded bg-primary/20 px-1 font-mono text-[9px] text-primary">
+                      {evs.length}<span className="hidden sm:inline"> evt</span>
                     </span>
                   )}
                 </button>
@@ -203,9 +203,9 @@ export function PlannerPage() {
             ) : (
               <div className="space-y-1.5">
                 {selectedEvents.map((ev, idx) => (
-                  <div key={idx} className="panel-subtle flex items-center justify-between gap-2 px-3 py-2 text-xs">
-                    <span className="text-foreground">{ev.label}</span>
-                    <StatusPill status={ev.kind} />
+                  <div key={idx} className="panel-subtle flex min-w-0 items-center justify-between gap-2 px-3 py-2 text-xs">
+                    <span className="min-w-0 break-words text-foreground">{ev.label}</span>
+                    <StatusPill status={ev.kind} className="shrink-0" />
                   </div>
                 ))}
               </div>
@@ -330,7 +330,7 @@ export function PlannerPage() {
               notify("Habit added.");
             }}
           >
-            <input className="field-input flex-1" placeholder="New habit (e.g. Solve 2 Rosalind problems)" value={newHabitName} onChange={(e) => setNewHabitName(e.target.value)} />
+            <input className="field-input min-w-0 flex-1" placeholder="New habit (e.g. Solve 2 Rosalind problems)" value={newHabitName} onChange={(e) => setNewHabitName(e.target.value)} />
             <input type="number" min="1" max="7" className="field-input w-16" value={newHabitTarget} onChange={(e) => setNewHabitTarget(Number(e.target.value))} title="Target per week" />
             <button type="submit" className="btn-primary shrink-0"><Plus className="h-4 w-4" /></button>
           </form>
@@ -341,16 +341,16 @@ export function PlannerPage() {
                 <div key={h.id} className="panel-subtle flex items-center justify-between gap-3 px-3 py-2.5">
                   <button
                     type="button"
-                    className="flex flex-1 items-center gap-2.5 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                     onClick={async () => {
                       const { doneNow, patch } = buildHabitTogglePatch(h, today);
                       await updateRecord("Habit", h.id, patch);
                       if (doneNow) notify(`Checked off: ${h.name}`);
                     }}
                   >
-                    {doneToday ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <Circle className="h-4 w-4 text-muted-foreground" />}
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{h.name}</p>
+                    {doneToday ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-foreground">{h.name}</p>
                       <p className="text-[11px] text-muted-foreground">Target {h.target_per_week}×/week · {h.total_done} total</p>
                     </div>
                   </button>

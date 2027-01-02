@@ -182,10 +182,10 @@ export function ScholarshipsPage() {
         {filtered.map((s) => {
           const link = safeUrl(s.url);
           return (
-            <article key={s.id} className="panel p-5 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-semibold text-foreground">{s.name}</h2>
+            <article key={s.id} className="panel min-w-0 p-5 space-y-3">
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="break-words text-base font-semibold text-foreground">{s.name}</h2>
                   <p className="text-xs text-muted-foreground">{s.provider || "Provider TBD"} · {s.country || "International"}</p>
                 </div>
                 <div className="flex shrink-0 gap-0.5">
@@ -245,8 +245,8 @@ export function ScholarshipsPage() {
                 </p>
               )}
 
-              <div className="flex items-center justify-between gap-2 text-xs pt-1">
-                <span className="truncate text-muted-foreground/85">{s.documents || "Verify documents"}</span>
+              <div className="flex min-w-0 items-center justify-between gap-2 text-xs pt-1">
+                <span className="min-w-0 flex-1 truncate text-muted-foreground/85">{s.documents || "Verify documents"}</span>
                 {link && (
                   <a href={link} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-primary hover:underline">
                     Official page <ExternalLink className="h-3 w-3" />

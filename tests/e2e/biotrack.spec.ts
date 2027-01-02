@@ -323,5 +323,30 @@ test.describe("BioTrack E2E — Hybrid Onboarding, Blueprints, Retention, Vault 
     await bottomNav.getByRole("button", { name: "More" }).click();
     await page.getByRole("button", { name: "Scholarships" }).click();
     await expect(page.getByRole("heading", { name: "Scholarship Manager" })).toBeVisible();
+
+    const allRoutes = [
+      "dashboard", "academics", "roadmap", "skills", "planner",
+      "projects", "research", "papers", "final-year",
+      "study-abroad", "scholarships", "ielts", "documents", "settings",
+    ];
+    for (const r of allRoutes) {
+      await page.goto(`/#/${r}`);
+      await expect(page.locator("main")).toBeVisible();
+      const metrics = await page.evaluate(() => {
+        const vw = window.innerWidth;
+        const headerW = Math.round(document.querySelector("header")?.getBoundingClientRect().width || 0);
+        const main = document.querySelector("main");
+        return {
+          vw,
+          docSW: document.documentElement.scrollWidth,
+          mainSW: main ? main.scrollWidth : 0,
+          mainCW: main ? main.clientWidth : 0,
+          headerW,
+        };
+      });
+      expect(metrics.docSW, `docSW on ${r}`).toBeLessThanOrEqual(metrics.vw + 1);
+      expect(metrics.mainSW, `mainSW on ${r}`).toBeLessThanOrEqual(metrics.mainCW + 1);
+      expect(metrics.headerW, `headerW on ${r}`).toBe(metrics.vw);
+    }
   });
 });
