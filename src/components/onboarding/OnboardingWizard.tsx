@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Dna,
   Sparkles,
   CheckCircle2,
   ChevronDown,
@@ -33,6 +32,13 @@ import { replaceAllData } from "@/lib/db";
 import { Field } from "@/components/common/ui";
 
 const PRIMARY_PRESET_IDS: TrackPresetId[] = ["biotech", "cs", "exam", "custom"];
+
+const PRESET_ICON_MAP: Record<string, string> = {
+  biotech: "./images/icons/biotech.png",
+  cs: "./images/icons/cs.png",
+  exam: "./images/icons/trophy.png",
+  custom: "./images/icons/notebook.png",
+};
 
 const MISSION_OPTIONS = [
   { id: "masters_abroad", label: "Fully Funded M.Sc. Abroad" },
@@ -218,16 +224,30 @@ export function OnboardingWizard({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div
-                className="bt-float flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
-                style={{ background: "linear-gradient(135deg, #14b8a6 0%, #06b6d4 52%, #6366f1 100%)" }}
+                className="bt-float flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border"
+                style={{
+                  background: "var(--accent-amber-soft)",
+                  borderColor: "rgba(229, 169, 42, 0.3)",
+                }}
               >
-                <Dna className="h-5 w-5" />
+                <img
+                  src={
+                    step === 1
+                      ? "./images/icons/biotech.png"
+                      : step === 2
+                        ? "./images/icons/trophy.png"
+                        : "./images/icons/streak.png"
+                  }
+                  alt=""
+                  aria-hidden="true"
+                  className="bt-cutout h-10 w-10"
+                />
               </div>
               <div>
                 <p className="label-mono" style={{ color: "var(--accent-teal-text)" }}>
                   {initialPreset ? "Shared Blueprint Preview" : "Academic & Research Ledger"}
                 </p>
-                <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                   Set up your personal tracker
                 </h1>
               </div>
@@ -269,17 +289,26 @@ export function OnboardingWizard({
                     key={preset.id}
                     type="button"
                     onClick={() => selectTrack(preset.id)}
-                    className={`min-h-[48px] rounded-xl border p-3.5 text-left focus-ring ${
+                    className={`group flex min-h-[82px] items-center justify-between gap-3 rounded-2xl border p-3.5 text-left focus-ring ${
                       selected
-                        ? "border-primary bg-accent"
+                        ? "border-primary bg-accent shadow-sm"
                         : "border-border bg-background hover:border-border/80"
                     }`}
+                    style={{ transition: "transform 160ms ease, opacity 160ms ease" }}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-foreground">{displayLabel}</span>
-                      {selected && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-bold text-foreground">{displayLabel}</span>
+                        {selected && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{preset.tagline}</p>
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{preset.tagline}</p>
+                    <img
+                      src={PRESET_ICON_MAP[preset.id] || "./images/icons/notebook.png"}
+                      alt=""
+                      aria-hidden="true"
+                      className="bt-cutout h-14 w-14 shrink-0 transition-transform duration-200 group-hover:scale-105"
+                    />
                   </button>
                 );
               })}

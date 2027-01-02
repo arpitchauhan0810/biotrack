@@ -297,10 +297,13 @@ export function DiscoverPage() {
           </div>
 
           {catalog && (
-            <div className="panel-hero p-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs">
-              <p className="text-muted-foreground">
-                <strong className="text-foreground">Source-First Guarantee:</strong> {catalog.disclaimer}
-              </p>
+            <div className="panel-hero p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs">
+              <div className="flex items-center gap-3">
+                <img src="./images/icons/trophy.png" alt="" aria-hidden="true" className="bt-cutout hidden h-10 w-10 shrink-0 sm:block" />
+                <p className="text-muted-foreground">
+                  <strong className="text-foreground">Source-First Guarantee:</strong> {catalog.disclaimer}
+                </p>
+              </div>
               <button type="button" className="btn-secondary min-h-[38px] shrink-0 text-xs" onClick={() => void loadCatalog()}>
                 <RefreshCw className="h-3.5 w-3.5" /> Refresh
               </button>

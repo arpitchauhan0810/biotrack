@@ -245,7 +245,7 @@ export function PlannerPage() {
                     setModeMinutes(m);
                     setSecondsLeft(m * 60);
                   }}
-                  className={`rounded-lg border px-3 py-1.5 font-mono text-xs ${modeMinutes === m ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
+                  className={`rounded-lg border px-3 py-1.5 font-mono text-xs font-semibold ${modeMinutes === m ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}
                 >
                   {m}m
                 </button>
@@ -264,9 +264,9 @@ export function PlannerPage() {
                     <svg width="152" height="152" className="-rotate-90" aria-hidden="true">
                       <defs>
                         <linearGradient id="btPomoRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#14b8a6" />
-                          <stop offset="55%" stopColor="#38bdf8" />
-                          <stop offset="100%" stopColor="#818cf8" />
+                          <stop offset="0%" stopColor="#e5a92a" />
+                          <stop offset="55%" stopColor="#d99b1e" />
+                          <stop offset="100%" stopColor="#059669" />
                         </linearGradient>
                       </defs>
                       <circle cx="76" cy="76" r={r} fill="none" stroke="var(--hairline-strong)" strokeWidth="7" opacity="0.45" />
@@ -376,7 +376,12 @@ export function PlannerPage() {
 
       {/* Habits & Recent Sessions */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <SectionCard title="Daily Habits & Streaks">
+        <SectionCard
+          title="Daily Habits & Streaks"
+          actions={
+            <img src="./images/icons/streak.png" alt="" aria-hidden="true" className="bt-cutout hidden h-9 w-9 sm:block" />
+          }
+        >
           <form
             className="mb-4 flex gap-2"
             onSubmit={async (e) => {

@@ -12,14 +12,14 @@ export interface AccentToken {
 }
 
 const PALETTE: AccentToken[] = [
-  { key: "teal", dot: "#14b8a6", text: "#2dd4bf", bg: "rgba(20, 184, 166, 0.11)", border: "rgba(20, 184, 166, 0.28)" },
-  { key: "sky", dot: "#38bdf8", text: "#38bdf8", bg: "rgba(56, 189, 248, 0.11)", border: "rgba(56, 189, 248, 0.28)" },
-  { key: "amber", dot: "#f59e0b", text: "#f59e0b", bg: "rgba(245, 158, 11, 0.11)", border: "rgba(245, 158, 11, 0.28)" },
-  { key: "indigo", dot: "#818cf8", text: "#818cf8", bg: "rgba(129, 140, 248, 0.11)", border: "rgba(129, 140, 248, 0.28)" },
-  { key: "rose", dot: "#fb7185", text: "#fb7185", bg: "rgba(251, 113, 133, 0.11)", border: "rgba(251, 113, 133, 0.28)" },
-  { key: "emerald", dot: "#34d399", text: "#34d399", bg: "rgba(52, 211, 153, 0.11)", border: "rgba(52, 211, 153, 0.28)" },
-  { key: "violet", dot: "#a78bfa", text: "#a78bfa", bg: "rgba(167, 139, 250, 0.11)", border: "rgba(167, 139, 250, 0.28)" },
-  { key: "slate", dot: "#94a3b8", text: "#94a3b8", bg: "rgba(148, 163, 184, 0.12)", border: "rgba(148, 163, 184, 0.26)" },
+  { key: "teal", dot: "#059669", text: "var(--trk-teal)", bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.28)" },
+  { key: "sky", dot: "#2563eb", text: "var(--trk-sky)", bg: "rgba(37, 99, 235, 0.1)", border: "rgba(37, 99, 235, 0.24)" },
+  { key: "amber", dot: "#e5a92a", text: "var(--trk-amber)", bg: "rgba(229, 169, 42, 0.14)", border: "rgba(229, 169, 42, 0.32)" },
+  { key: "indigo", dot: "#4f46e5", text: "var(--trk-indigo)", bg: "rgba(79, 70, 229, 0.1)", border: "rgba(79, 70, 229, 0.24)" },
+  { key: "rose", dot: "#e11d48", text: "var(--trk-rose)", bg: "rgba(225, 29, 72, 0.1)", border: "rgba(225, 29, 72, 0.24)" },
+  { key: "emerald", dot: "#10b981", text: "var(--trk-emerald)", bg: "rgba(16, 185, 129, 0.11)", border: "rgba(16, 185, 129, 0.28)" },
+  { key: "violet", dot: "#7c3aed", text: "var(--trk-violet)", bg: "rgba(124, 58, 237, 0.1)", border: "rgba(124, 58, 237, 0.24)" },
+  { key: "slate", dot: "#64748b", text: "var(--trk-slate)", bg: "rgba(100, 116, 139, 0.11)", border: "rgba(100, 116, 139, 0.24)" },
 ];
 
 const KNOWN_TRACK_INDEX: Record<string, number> = {

@@ -293,9 +293,12 @@ export function DashboardPage() {
             title="Daily & Weekly Goals"
             description={`Focused rhythm for ${formatMonth(metrics.curMonth)}`}
             actions={
-              <button className="btn-ghost text-xs" onClick={() => setRoute("planner")}>
-                Open planner <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <img src="./images/icons/streak.png" alt="" aria-hidden="true" className="bt-cutout hidden h-8 w-8 sm:block" />
+                <button className="btn-ghost text-xs" onClick={() => setRoute("planner")}>
+                  Open planner <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             }
           >
             {/* Compact scannable editorial progress rows */}
@@ -506,11 +509,14 @@ export function DashboardPage() {
                 </button>
               }
             >
-              <div className="flex items-center gap-2.5 text-2xl font-semibold stat-num">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border" style={{ background: "var(--accent-amber-soft)", borderColor: "rgba(251,191,36,0.3)", color: "var(--accent-amber)" }}>
-                  <Award className="h-4 w-4" />
-                </span>
-                {metrics.scholarshipsApplied} / {data.Scholarship.length}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 text-2xl font-semibold stat-num">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border" style={{ background: "var(--accent-amber-soft)", borderColor: "rgba(229,169,42,0.34)", color: "var(--accent-amber)" }}>
+                    <Award className="h-4 w-4" />
+                  </span>
+                  {metrics.scholarshipsApplied} / {data.Scholarship.length}
+                </div>
+                <img src="./images/icons/trophy.png" alt="" aria-hidden="true" className="bt-cutout h-11 w-11 shrink-0" />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
                 {metrics.fullyFundedCount} fully funded tracked · {data.University.length} M.Sc. programmes
@@ -601,7 +607,14 @@ export function DashboardPage() {
           className="panel-hero p-5 space-y-4"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <img
+                src="./images/icons/biotech.png"
+                alt=""
+                aria-hidden="true"
+                className="bt-cutout bt-float hidden h-14 w-14 shrink-0 sm:block"
+              />
+              <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="label-mono flex items-center gap-1.5" style={{ color: "var(--accent-teal-text)" }}>
                   <span className="bt-float inline-flex"><Target className="h-3.5 w-3.5" /></span>
@@ -657,6 +670,7 @@ export function DashboardPage() {
                   All active roadmap milestones are complete. Add a new goal or exam anytime.
                 </p>
               )}
+              </div>
             </div>
 
             <div className="flex shrink-0 flex-wrap gap-2">
@@ -734,6 +748,9 @@ export function DashboardPage() {
         <SectionCard
           title="Study & Research Rhythm"
           description="12-week contribution heatmap derived locally from focus sessions, habits, and research logs."
+          actions={
+            <img src="./images/icons/analytics.png" alt="" aria-hidden="true" className="bt-cutout hidden h-9 w-9 sm:block" />
+          }
         >
           <ContributionHeatmap data={data} weeks={12} />
         </SectionCard>

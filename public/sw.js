@@ -1,5 +1,16 @@
-const CACHE_NAME = "biotrack-shell-v9";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "biotrack-shell-v10";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon.svg",
+  "./images/icons/biotech.png",
+  "./images/icons/cs.png",
+  "./images/icons/trophy.png",
+  "./images/icons/streak.png",
+  "./images/icons/analytics.png",
+  "./images/icons/notebook.png",
+];
 
 async function cacheAsset(cache, rawUrl) {
   try {

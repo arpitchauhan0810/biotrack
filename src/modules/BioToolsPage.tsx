@@ -130,6 +130,7 @@ export function BioToolsPage() {
             description="Paste raw DNA/RNA or FASTA text. Headers (>...) and whitespace are parsed automatically."
             actions={
               <div className="flex items-center gap-2 text-xs">
+                <img src="./images/icons/biotech.png" alt="" aria-hidden="true" className="bt-cutout hidden h-9 w-9 sm:block" />
                 <label className="flex items-center gap-1.5 text-muted-foreground">
                   Min ORF (aa)
                   <input
@@ -160,19 +161,19 @@ export function BioToolsPage() {
             {/* Nucleotide composition stacked bar */}
             <div className="mt-4 space-y-2">
               <div className="flex h-3 w-full overflow-hidden rounded-full border border-border/60">
-                <div style={{ width: `${(dna.counts.A / totalBases) * 100}%`, backgroundColor: "#14b8a6" }} title={`A: ${dna.counts.A}`} />
-                <div style={{ width: `${(dna.counts.T / totalBases) * 100}%`, backgroundColor: "#fb7185" }} title={`T: ${dna.counts.T}`} />
-                <div style={{ width: `${(dna.counts.G / totalBases) * 100}%`, backgroundColor: "#38bdf8" }} title={`G: ${dna.counts.G}`} />
-                <div style={{ width: `${(dna.counts.C / totalBases) * 100}%`, backgroundColor: "#f59e0b" }} title={`C: ${dna.counts.C}`} />
+                <div style={{ width: `${(dna.counts.A / totalBases) * 100}%`, backgroundColor: "#059669" }} title={`A: ${dna.counts.A}`} />
+                <div style={{ width: `${(dna.counts.T / totalBases) * 100}%`, backgroundColor: "#e11d48" }} title={`T: ${dna.counts.T}`} />
+                <div style={{ width: `${(dna.counts.G / totalBases) * 100}%`, backgroundColor: "#1d4ed8" }} title={`G: ${dna.counts.G}`} />
+                <div style={{ width: `${(dna.counts.C / totalBases) * 100}%`, backgroundColor: "#e5a92a" }} title={`C: ${dna.counts.C}`} />
                 {dna.counts.other > 0 && (
                   <div style={{ width: `${(dna.counts.other / totalBases) * 100}%`, backgroundColor: "#94a3b8" }} title={`Other: ${dna.counts.other}`} />
                 )}
               </div>
               <div className="flex flex-wrap gap-2 text-[11px] font-mono text-muted-foreground">
-                <span><span className="inline-block h-2 w-2 rounded-full bg-[#14b8a6] mr-1" />A: {dna.counts.A}</span>
-                <span><span className="inline-block h-2 w-2 rounded-full bg-[#fb7185] mr-1" />T: {dna.counts.T}</span>
-                <span><span className="inline-block h-2 w-2 rounded-full bg-[#38bdf8] mr-1" />G: {dna.counts.G}</span>
-                <span><span className="inline-block h-2 w-2 rounded-full bg-[#f59e0b] mr-1" />C: {dna.counts.C}</span>
+                <span><span className="inline-block h-2 w-2 rounded-full bg-[#059669] mr-1" />A: {dna.counts.A}</span>
+                <span><span className="inline-block h-2 w-2 rounded-full bg-[#e11d48] mr-1" />T: {dna.counts.T}</span>
+                <span><span className="inline-block h-2 w-2 rounded-full bg-[#1d4ed8] mr-1" />G: {dna.counts.G}</span>
+                <span><span className="inline-block h-2 w-2 rounded-full bg-[#e5a92a] mr-1" />C: {dna.counts.C}</span>
                 {dna.counts.other > 0 && <span>Other: {dna.counts.other}</span>}
               </div>
             </div>

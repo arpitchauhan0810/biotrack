@@ -47,10 +47,10 @@ export function ContributionHeatmap({ data, weeks = 12 }: { data: BioTrackData; 
 
   const colorByLevel: Record<number, string> = {
     0: "var(--well)",
-    1: "rgba(20, 184, 166, 0.32)",
-    2: "linear-gradient(135deg, #14b8a6, #06b6d4)",
-    3: "linear-gradient(135deg, #06b6d4, #6366f1)",
-    4: "linear-gradient(135deg, #2dd4bf, #818cf8, #ec4899)",
+    1: "rgba(16, 185, 129, 0.28)",
+    2: "#10b981",
+    3: "#059669",
+    4: "#e5a92a",
   };
 
   return (

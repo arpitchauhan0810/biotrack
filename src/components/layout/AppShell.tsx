@@ -140,16 +140,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col glass-chrome">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
         <div
-          className="bt-float flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+          className="bt-float flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
           style={{
-            background: "linear-gradient(135deg, #14b8a6 0%, #06b6d4 52%, #6366f1 100%)",
-            boxShadow: "0 8px 20px -8px rgba(20, 184, 166, 0.65), inset 0 1px 0 0 rgba(255,255,255,0.35)",
+            background: "var(--accent-amber-soft)",
+            borderColor: "rgba(229, 169, 42, 0.28)",
           }}
         >
-          <Dna className="h-5 w-5" />
+          <img src="./images/icons/biotech.png" alt="BioTrack" className="bt-cutout h-8 w-8" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-heading text-sm font-semibold text-foreground">
+          <p className="truncate font-heading text-sm font-bold text-foreground">
             {displayName ? `${displayName}'s Tracker` : "BioTrack"}
           </p>
           <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -224,10 +224,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               setRoute("planner");
               setMobileOpen(false);
             }}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200 hover:opacity-90"
+            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border px-2.5 py-1.5 text-[11px] font-medium hover:opacity-90"
+            style={{
+              background: "var(--accent-amber-soft)",
+              borderColor: "rgba(229, 169, 42, 0.34)",
+              color: "var(--accent-amber)",
+            }}
           >
             <span className="flex items-center gap-1.5">
-              <Bell className="h-3.5 w-3.5 text-amber-300" />
+              <Bell className="h-3.5 w-3.5" />
               {dueReminders.length} due / soon
             </span>
             <span className="font-mono text-[10px]">View →</span>
@@ -325,12 +330,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-white"
-              style={{ background: "linear-gradient(135deg, #14b8a6 0%, #6366f1 100%)" }}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={{ backgroundColor: "var(--brand-gold)", color: "var(--brand-gold-ink)" }}
             >
-              <Dna className="h-3.5 w-3.5" />
+              <Dna className="h-4 w-4" />
             </span>
-            <span className="truncate font-heading text-sm font-semibold">
+            <span className="truncate font-heading text-sm font-bold">
               {displayName ? `${displayName}'s Ledger` : `BioTrack ${yearRange}`}
             </span>
           </div>
@@ -389,18 +394,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   style={{
                     position: "absolute",
                     top: 0,
-                    background: "linear-gradient(90deg, #14b8a6, #6366f1)",
+                    backgroundColor: "var(--brand-gold)",
                   }}
                 />
               )}
               <span
                 className={cn(
                   "flex h-7 w-10 items-center justify-center rounded-full",
-                  active && "text-primary",
+                  active && "text-foreground",
                 )}
                 style={
                   active
-                    ? { background: "linear-gradient(135deg, rgba(20,184,166,0.22), rgba(99,102,241,0.16))" }
+                    ? { backgroundColor: "var(--accent-amber-soft)", color: "var(--accent-amber)" }
                     : undefined
                 }
               >
@@ -438,9 +443,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={cn(
               "pointer-events-auto bt-enter flex items-center gap-2.5 rounded-lg border bg-card px-3.5 py-2.5 text-xs shadow-lg",
               t.tone === "success" && "border-primary/40 text-foreground",
-              t.tone === "error" && "border-destructive/50 text-rose-200",
+              t.tone === "error" && "border-destructive/50",
               t.tone === "info" && "border-border text-foreground",
             )}
+            style={t.tone === "error" ? { color: "var(--accent-rose)" } : undefined}
             role="status"
           >
             {t.tone === "success" && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}

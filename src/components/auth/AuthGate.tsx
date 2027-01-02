@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Dna, Mail, Lock, User, ArrowRight, ShieldCheck, Loader2, Cloud } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, ShieldCheck, Loader2, Cloud } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Field } from "@/components/common/ui";
 
@@ -49,20 +49,16 @@ export function AuthGate() {
 
       <div className="panel-hero bt-enter relative z-10 w-full max-w-md p-6 sm:p-8 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2.5">
-          <div
-            className="bt-float flex h-12 w-12 items-center justify-center rounded-2xl text-white"
-            style={{
-              background: "linear-gradient(135deg, #14b8a6 0%, #06b6d4 52%, #6366f1 100%)",
-              boxShadow: "0 10px 26px -8px rgba(20, 184, 166, 0.7), inset 0 1px 0 0 rgba(255,255,255,0.35)",
-            }}
-          >
-            <Dna className="h-6 w-6" />
-          </div>
+          <img
+            src="./images/icons/biotech.png"
+            alt="BioTrack 3D emblem"
+            className="bt-cutout bt-float h-16 w-16"
+          />
           <div>
             <p className="label-mono" style={{ color: "var(--accent-teal-text)" }}>
               BioTrack · Academic &amp; Research Ledger
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground">
               {mode === "signup" ? "Create your personal account" : "Welcome back"}
             </h1>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -134,7 +130,7 @@ export function AuthGate() {
           </Field>
 
           {error && (
-            <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-rose-400">
+            <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium" style={{ color: "var(--accent-rose)" }}>
               {error}
             </p>
           )}
