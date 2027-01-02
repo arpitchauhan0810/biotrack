@@ -1,8 +1,11 @@
-import React, { Suspense, lazy, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Loader2, Share2, X } from "lucide-react";
 import { BioTrackProvider, useBioTrack } from "@/lib/store";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { hasRemoteBioTrackData, pullAllFromSupabase, pushAllToSupabase } from "@/lib/supabase";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppShell } from "@/components/layout/AppShell";
+import { AuthGate } from "@/components/auth/AuthGate";
 import {
   clearPresetFromLocation,
   isBlueprintHashRoute,
@@ -42,7 +45,49 @@ function PageLoader() {
   );
 }
 
+function CloudSyncBridge() {
+  const { user } = useAuth();
+  const { data, loading, lastSavedAt, restoreBackup, notify } = useBioTrack();
+  const pulledForUserRef = useRef<string | null>(null);
+  const pushTimerRef = useRef<number | null>(null);
+
+  // Pull remote state once when a real Supabase user logs in
+  useEffect(() => {
+    if (!user || loading || pulledForUserRef.current === user.id) return;
+    pulledForUserRef.current = user.id;
+    void (async () => {
+      try {
+        const hasRemote = await hasRemoteBioTrackData();
+        if (hasRemote) {
+          const remote = await pullAllFromSupabase();
+          await restoreBackup({ ...data, ...remote }, "merge");
+          notify("Synced your account data from cloud.");
+        }
+      } catch {
+        /* keep local workspace intact if offline */
+      }
+    })();
+  }, [user, loading, data, restoreBackup, notify]);
+
+  // Debounced background push on local edits when authenticated
+  useEffect(() => {
+    if (!user || !lastSavedAt || loading) return;
+    if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = window.setTimeout(() => {
+      void pushAllToSupabase(data).catch(() => {
+        /* silent background retry on next edit/online */
+      });
+    }, 3000);
+    return () => {
+      if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+    };
+  }, [user, lastSavedAt, data, loading]);
+
+  return null;
+}
+
 function RouterView() {
+  const auth = useAuth();
   const { data, route, loading, error, refreshFromDb, onboardingCompleted, wizardOpen, setWizardOpen } = useBioTrack();
   const [incomingPreset, setIncomingPreset] = useState<ShareablePreset | null>(() => readPresetFromLocation());
   const [viewingBlueprint, setViewingBlueprint] = useState<boolean>(() => isBlueprintHashRoute());
@@ -63,13 +108,19 @@ function RouterView() {
     };
   }, []);
 
-  if (loading) {
+  if (auth.loading || loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
         <p className="font-mono text-xs uppercase tracking-[0.16em]">Loading BioTrack…</p>
       </div>
     );
+  }
+
+  // When Supabase Auth is configured on Vercel/.env.local, require Sign Up / Sign In (persistent session!)
+  // or explicit guest local-only bypass before showing the dashboard/onboarding.
+  if (auth.configured && !auth.user && !auth.guestMode && !viewingBlueprint) {
+    return <AuthGate />;
   }
 
   if (error) {
@@ -217,9 +268,12 @@ function RouterView() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <BioTrackProvider>
-        <RouterView />
-      </BioTrackProvider>
+      <AuthProvider>
+        <BioTrackProvider>
+          <CloudSyncBridge />
+          <RouterView />
+        </BioTrackProvider>
+      </AuthProvider>
     </ErrorBoundary>
   );
 }

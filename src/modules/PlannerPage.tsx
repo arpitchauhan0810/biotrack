@@ -17,9 +17,15 @@ export function PlannerPage() {
   });
   const [selectedDate, setSelectedDate] = useState(todayIso());
 
-  // Pomodoro timer state
-  const [modeMinutes, setModeMinutes] = useState(25);
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  // Pomodoro timer state (honors adaptive questionnaire default focus duration)
+  const [modeMinutes, setModeMinutes] = useState(() => {
+    const saved = Number(getSetting("preferred_focus_minutes", "25"));
+    return saved === 50 || saved === 90 ? saved : 25;
+  });
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    const saved = Number(getSetting("preferred_focus_minutes", "25"));
+    return (saved === 50 || saved === 90 ? saved : 25) * 60;
+  });
   const [running, setRunning] = useState(false);
   const [focusLabel, setFocusLabel] = useState(() => activeFocusTask?.title || "Focused study session");
   const [linkedTaskId, setLinkedTaskId] = useState<string>(() => activeFocusTask?.id || "");

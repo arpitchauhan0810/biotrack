@@ -40,7 +40,7 @@ const TOPIC_SUGGESTIONS = [
 ];
 
 export function DiscoverPage() {
-  const { data, addRecord, notify } = useBioTrack();
+  const { data, addRecord, getSetting, notify } = useBioTrack();
   const [tab, setTab] = useState<"catalog" | "labs">("catalog");
 
   // --- Living Opportunities Catalog State ---
@@ -54,7 +54,20 @@ export function DiscoverPage() {
   // --- Live OpenAlex / Europe PMC Research & Lab Finder ---
   const [source, setSource] = useState<ScienceSource>("openalex");
   const [query, setQuery] = useState("RNA-seq cancer");
-  const [countryCode, setCountryCode] = useState("DE");
+  const [countryCode, setCountryCode] = useState(() => {
+    try {
+      const list = JSON.parse(getSetting("target_countries", "[]"));
+      if (Array.isArray(list) && list.length) {
+        const match = EUROPEAN_AND_INDIA_COUNTRIES.find(
+          (c) => c.label.toLowerCase() === String(list[0]).toLowerCase(),
+        );
+        if (match?.code) return match.code;
+      }
+    } catch {
+      /* fallback */
+    }
+    return "DE";
+  });
   const [fromYear, setFromYear] = useState(2024);
   const [results, setResults] = useState<ScienceDiscoveryItem[]>([]);
   const [searching, setSearching] = useState(false);

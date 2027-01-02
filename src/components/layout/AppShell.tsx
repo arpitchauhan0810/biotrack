@@ -28,8 +28,11 @@ import {
   Bell,
   Sun,
   Moon,
+  LogOut,
+  Cloud,
 } from "lucide-react";
 import { useBioTrack } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { collectDueReminders, sendBrowserNotification } from "@/lib/notifications";
 import { ROUTE_MODULE_MAP } from "@/lib/templates";
 import type { RouteId } from "@/types/biotrack";
@@ -91,6 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setSetting,
     enabledModules,
   } = useBioTrack();
+  const auth = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const visibleNavItems = useMemo(
@@ -254,6 +258,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="truncate text-[11px] text-muted-foreground/80">
           {getSetting("degree", "My Degree")} · Sem {getSetting("current_semester", "1")}
         </p>
+        {auth.user && (
+          <div className="flex items-center justify-between gap-2 border-t border-sidebar-border pt-2 text-[11px]">
+            <span className="flex items-center gap-1.5 truncate text-primary">
+              <Cloud className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{auth.user.email}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => void auth.signOut()}
+              className="btn-ghost min-h-[28px] shrink-0 px-2 py-0.5 text-[10px]"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-3 w-3" /> Out
+            </button>
+          </div>
+        )}
+        {auth.configured && !auth.user && auth.guestMode && (
+          <button
+            type="button"
+            onClick={auth.exitGuestMode}
+            className="btn-secondary min-h-[34px] w-full text-[11px]"
+          >
+            <Cloud className="h-3.5 w-3.5 text-primary" /> Sign in / Create account
+          </button>
+        )}
       </div>
     </div>
   );

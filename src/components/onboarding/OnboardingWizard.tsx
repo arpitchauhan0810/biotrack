@@ -5,10 +5,14 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
+  ChevronLeft,
   Plus,
   X,
   Wand2,
   KeyRound,
+  Globe2,
+  Sliders,
 } from "lucide-react";
 import { useBioTrack } from "@/lib/store";
 import {
@@ -28,6 +32,30 @@ import { replaceAllData } from "@/lib/db";
 import { Field } from "@/components/common/ui";
 
 const PRIMARY_PRESET_IDS: TrackPresetId[] = ["biotech", "cs", "exam", "custom"];
+
+const MISSION_OPTIONS = [
+  { id: "masters_abroad", label: "Fully Funded M.Sc. Abroad" },
+  { id: "summer_internship", label: "Summer Research Internship" },
+  { id: "phd_prep", label: "PhD / Direct Research Track" },
+  { id: "competitive_exam", label: "GATE / GRE / CSIR-NET" },
+  { id: "industry_role", label: "Biotech / Tech Placement" },
+];
+
+const COUNTRY_CHIPS = ["Germany", "Sweden", "Finland", "Switzerland", "Netherlands", "Belgium", "Italy", "UK", "India"];
+
+const SKILL_CHIPS = [
+  "Python",
+  "R",
+  "Linux & Bash",
+  "Git & GitHub",
+  "Biopython",
+  "Statistics",
+  "Genomics & NGS",
+  "Transcriptomics / RNA-seq",
+  "Machine learning",
+  "Structural bioinformatics",
+  "Scientific writing",
+];
 
 const MODULE_OPTIONS: Array<{ key: keyof OptionalModuleConfig; label: string }> = [
   { key: "projects", label: "Project Portfolio" },
@@ -68,6 +96,13 @@ export function OnboardingWizard({
 
   // Collapsible Customize Milestones Drawer
   const [drawerOpen, setDrawerOpen] = useState(Boolean(initialPreset?.milestones?.length));
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [primaryMission, setPrimaryMission] = useState("masters_abroad");
+  const [targetCountries, setTargetCountries] = useState<string[]>(["Germany", "Sweden"]);
+  const [fundingPreference, setFundingPreference] = useState<"fully_funded" | "tuition_ok" | "self_funded">("fully_funded");
+  const [knownSkills, setKnownSkills] = useState<string[]>([]);
+  const [dailyStudyHours, setDailyStudyHours] = useState(2);
+  const [preferredFocusMinutes, setPreferredFocusMinutes] = useState<25 | 50 | 90>(25);
   const [milestones, setMilestones] = useState<string[]>(initialPreset?.milestones ?? []);
   const [newMilestone, setNewMilestone] = useState("");
   const [syllabusText, setSyllabusText] = useState("");
@@ -151,6 +186,12 @@ export function OnboardingWizard({
         englishTarget: initialPreset?.englishTarget || presetDef.defaultExamTarget,
         enabledModules,
         customMilestones: milestones,
+        primaryMission,
+        targetCountries,
+        knownSkills,
+        dailyStudyHours,
+        preferredFocusMinutes,
+        fundingPreference,
       });
       await replaceAllData(workspace, true);
       clearPresetFromLocation();
@@ -167,28 +208,51 @@ export function OnboardingWizard({
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center px-4 py-8">
-      <form onSubmit={handleGenerate} className="panel overflow-hidden bt-enter">
+      <form onSubmit={handleGenerate} className="panel-hero overflow-hidden bt-enter">
         {/* Header */}
-        <div className="border-b border-border bg-secondary px-5 py-5 sm:px-7">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 text-primary">
-              <Dna className="h-5 w-5" />
+        <div className="border-b border-border px-5 py-5 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div
+                className="bt-float flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "linear-gradient(135deg, #14b8a6 0%, #06b6d4 52%, #6366f1 100%)" }}
+              >
+                <Dna className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="label-mono" style={{ color: "var(--accent-teal-text)" }}>
+                  {initialPreset ? "Shared Blueprint Preview" : "Academic & Research Ledger"}
+                </p>
+                <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  Set up your personal tracker
+                </h1>
+              </div>
             </div>
-            <div>
-              <p className="label-mono" style={{ color: "var(--accent-teal-text)" }}>
-                {initialPreset ? "Shared Blueprint Preview" : "Academic & Research Ledger"}
-              </p>
-              <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                Set up your personal tracker
-              </h1>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono">
+              {([1, 2, 3] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => setStep(n)}
+                  className={`h-7 min-w-[28px] rounded-full border px-2 ${
+                    step === n ? "border-primary bg-accent text-foreground font-semibold" : "border-border text-muted-foreground"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Private, local-first IndexedDB storage. Zero accounts, zero paid APIs, ready offline on any device.
+            {step === 1 && "Pick a starter preset & fill 3 essentials — or tap Next to answer tailored questions that reshape your planner."}
+            {step === 2 && "Step 2 of 3 · Tell us your exact target mission, countries, funding needs & institution."}
+            {step === 3 && "Step 3 of 3 · Tick skills you already know & your daily study rhythm so your roadmap starts right where you are."}
           </p>
         </div>
 
         <div className="space-y-6 p-5 sm:p-7">
+          {step === 1 && (
+            <>
           {/* 4 One-Tap Starter Presets */}
           <div className="space-y-2.5">
             <p className="label-mono">1 · One-tap starter preset</p>
@@ -416,40 +480,198 @@ export function OnboardingWizard({
               </div>
             )}
           </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-5 bt-enter">
+              <div className="space-y-2">
+                <p className="label-mono flex items-center gap-1.5"><Globe2 className="h-3.5 w-3.5 text-primary" /> Primary Mission</p>
+                <div className="flex flex-wrap gap-2">
+                  {MISSION_OPTIONS.map((m) => {
+                    const active = primaryMission === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPrimaryMission(m.id)}
+                        className={`min-h-[40px] rounded-xl border px-3 text-xs font-medium ${active ? "border-primary bg-accent text-foreground" : "border-border bg-background/40 text-muted-foreground"}`}
+                      >
+                        {active ? "✓ " : ""}{m.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="label-mono">Target Countries (sets your Discover &amp; Study Abroad focus)</p>
+                <div className="flex flex-wrap gap-2">
+                  {COUNTRY_CHIPS.map((c) => {
+                    const active = targetCountries.includes(c);
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() =>
+                          setTargetCountries((prev) =>
+                            prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c],
+                          )
+                        }
+                        className={`min-h-[38px] rounded-full border px-3 text-xs ${active ? "border-primary bg-accent text-foreground" : "border-border bg-background/40 text-muted-foreground"}`}
+                      >
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field label="Your name">
+                  <input className="field-input" placeholder="e.g. Arpit" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+                </Field>
+                <Field label="University / College">
+                  <input className="field-input" placeholder="e.g. Your University" value={university} onChange={(e) => setUniversity(e.target.value)} />
+                </Field>
+                <Field label="Funding Requirement">
+                  <select className="field-input" value={fundingPreference} onChange={(e) => setFundingPreference(e.target.value as typeof fundingPreference)}>
+                    <option value="fully_funded">Fully funded required (tuition + living)</option>
+                    <option value="tuition_ok">Tuition waiver / partial ok</option>
+                    <option value="self_funded">Self-funded / open to all</option>
+                  </select>
+                </Field>
+                <Field label="Current Semester & CGPA Goal">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input type="number" min="1" max="12" className="field-input" value={currentSemester} onChange={(e) => setCurrentSemester(Number(e.target.value))} placeholder="Sem" />
+                    <input className="field-input" value={cgpaTarget} onChange={(e) => setCgpaTarget(e.target.value)} placeholder="9.0" />
+                  </div>
+                </Field>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-5 bt-enter">
+              <div className="space-y-2">
+                <p className="label-mono flex items-center gap-1.5"><Sliders className="h-3.5 w-3.5 text-primary" /> Skills you already know (auto-marked 50% in progress)</p>
+                <div className="flex flex-wrap gap-2">
+                  {SKILL_CHIPS.map((sk) => {
+                    const active = knownSkills.includes(sk);
+                    return (
+                      <button
+                        key={sk}
+                        type="button"
+                        onClick={() =>
+                          setKnownSkills((prev) =>
+                            prev.includes(sk) ? prev.filter((x) => x !== sk) : [...prev, sk],
+                          )
+                        }
+                        className={`min-h-[38px] rounded-full border px-3 text-xs ${active ? "border-primary bg-accent text-foreground" : "border-border bg-background/40 text-muted-foreground"}`}
+                      >
+                        {active ? "✓ " : ""}{sk}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <p className="label-mono">Daily available study time</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[1, 2, 3, 4].map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => setDailyStudyHours(h)}
+                        className={`min-h-[42px] rounded-xl border text-xs font-medium ${dailyStudyHours === h ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground"}`}
+                      >
+                        {h === 4 ? "4h+" : `${h}h`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <p className="label-mono">Preferred Focus Timer (Pomodoro default)</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([25, 50, 90] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPreferredFocusMinutes(m)}
+                        className={`min-h-[42px] rounded-xl border text-xs font-medium ${preferredFocusMinutes === m ? "border-primary bg-accent text-foreground" : "border-border text-muted-foreground"}`}
+                      >
+                        {m}m
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <p className="panel-subtle p-3 text-xs text-muted-foreground">
+                Your choices automatically tailor your <strong className="text-foreground">default Pomodoro duration ({preferredFocusMinutes}m)</strong>,{" "}
+                <strong className="text-foreground">Discover country filter ({targetCountries[0] || "All"})</strong>,{" "}
+                <strong className="text-foreground">skill starting progress ({knownSkills.length} boosted)</strong>, and{" "}
+                <strong className="text-foreground">funding rules</strong>. You can edit everything later in Settings.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-secondary px-5 py-4 sm:px-7">
-          {allowCancel ? (
-            <button
-              type="button"
-              className="btn-ghost min-h-[44px] text-xs"
-              onClick={() => {
-                clearPresetFromLocation();
-                onComplete?.();
-              }}
-            >
-              Cancel
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn-ghost min-h-[44px] text-xs"
-              onClick={async () => {
-                await setSetting("onboarding_completed", "true");
-                clearPresetFromLocation();
-                onComplete?.();
-                notify("Loaded default B.Sc. Biotechnology sample — customize anytime in Settings.", "info");
-              }}
-            >
-              Skip — explore sample
-            </button>
-          )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 sm:px-7">
+          <div className="flex items-center gap-2">
+            {step > 1 ? (
+              <button
+                type="button"
+                className="btn-secondary min-h-[44px] text-xs"
+                onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+              >
+                <ChevronLeft className="h-4 w-4" /> Back
+              </button>
+            ) : allowCancel ? (
+              <button
+                type="button"
+                className="btn-ghost min-h-[44px] text-xs"
+                onClick={() => {
+                  clearPresetFromLocation();
+                  onComplete?.();
+                }}
+              >
+                Cancel
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-ghost min-h-[44px] text-xs"
+                onClick={async () => {
+                  await setSetting("onboarding_completed", "true");
+                  clearPresetFromLocation();
+                  onComplete?.();
+                  notify("Loaded default B.Sc. Biotechnology sample — customize anytime in Settings.", "info");
+                }}
+              >
+                Skip — explore sample
+              </button>
+            )}
+          </div>
 
-          <button type="submit" className="btn-primary min-h-[44px]" disabled={busy}>
-            <Sparkles className="h-4 w-4" />
-            {busy ? "Generating…" : "Create My Tracker"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {step < 3 && (
+              <button
+                type="button"
+                className="btn-secondary min-h-[44px] text-xs"
+                onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
+              >
+                {step === 1 ? "Personalize more" : "Skills & Rhythm"} <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
+            <button type="submit" className="btn-primary min-h-[44px]" disabled={busy}>
+              <Sparkles className="h-4 w-4" />
+              {busy ? "Generating…" : "Create My Tracker"}
+            </button>
+          </div>
         </div>
       </form>
     </div>

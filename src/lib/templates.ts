@@ -48,6 +48,13 @@ export interface OnboardingProfileInput {
   englishTarget: string;
   enabledModules: OptionalModuleConfig;
   customMilestones?: string[];
+  // Adaptive Phase 2 questionnaire fields
+  primaryMission?: string;
+  targetCountries?: string[];
+  knownSkills?: string[];
+  dailyStudyHours?: number;
+  preferredFocusMinutes?: 25 | 50 | 90;
+  fundingPreference?: "fully_funded" | "tuition_ok" | "self_funded";
 }
 
 export interface TrackPresetDefinition {
@@ -253,7 +260,36 @@ export function generatePersonalizedWorkspace(input: OnboardingProfileInput): Bi
     ["grading_scale", scaleJson],
     ["grading_scale_key", String(input.scaleKey)],
     ["enabled_modules", JSON.stringify(input.enabledModules)],
+    ["primary_mission", input.primaryMission || "masters_abroad"],
+    ["target_countries", JSON.stringify(input.targetCountries || [])],
+    ["known_skills", JSON.stringify(input.knownSkills || [])],
+    ["daily_study_hours", String(input.dailyStudyHours || 2)],
+    ["preferred_focus_minutes", String(input.preferredFocusMinutes || 25)],
+    ["funding_preference", input.fundingPreference || "fully_funded"],
   ];
+
+  if (input.fundingPreference === "fully_funded") {
+    settingsEntries.push([
+      "funding_requirement",
+      "A scholarship that covers tuition fees and living expenses. A tuition-fee waiver alone is not sufficient.",
+    ]);
+  } else if (input.fundingPreference === "tuition_ok") {
+    settingsEntries.push([
+      "funding_requirement",
+      "Tuition waiver or partial scholarship acceptable; living expenses planned separately.",
+    ]);
+  }
+
+  const applyKnownSkills = (list: Skill[]): Skill[] => {
+    const knownSet = new Set((input.knownSkills || []).map((k) => k.trim().toLowerCase()));
+    if (!knownSet.size) return list;
+    return list.map((s) => {
+      const nameLc = s.name.toLowerCase();
+      const matched = Array.from(knownSet).some((k) => nameLc.includes(k) || k.includes(nameLc));
+      if (!matched) return s;
+      return { ...s, status: "in_progress" as const, progress: Math.max(s.progress, 50), level: "intermediate" as const };
+    });
+  };
 
   // Helper to append user-specified milestones evenly across startYear → graduationYear
   const appendCustomMilestones = (target: RoadmapTask[]) => {
@@ -299,6 +335,7 @@ export function generatePersonalizedWorkspace(input: OnboardingProfileInput): Bi
     return {
       ...bio,
       AppSetting: mergedSettings,
+      Skill: applyKnownSkills(bio.Skill),
       RoadmapTask: appendCustomMilestones(bio.RoadmapTask),
     };
   }
@@ -480,7 +517,7 @@ export function generatePersonalizedWorkspace(input: OnboardingProfileInput): Bi
     Subject,
     Deadline,
     RoadmapTask: appendCustomMilestones(RoadmapTask),
-    Skill,
+    Skill: applyKnownSkills(Skill),
     Course,
     Project,
     ProjectTask,

@@ -103,3 +103,16 @@ export async function pullAllFromSupabase(): Promise<Partial<BioTrackData>> {
   }
   return result;
 }
+
+export async function hasRemoteBioTrackData(): Promise<boolean> {
+  const sb = getSupabaseClient();
+  if (!sb) return false;
+  const { data: userData, error: userError } = await sb.auth.getUser();
+  if (userError || !userData.user) return false;
+  const { count, error } = await sb
+    .from("app_settings")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userData.user.id);
+  if (error) return false;
+  return (count ?? 0) > 0;
+}
